@@ -1,0 +1,28 @@
+{#- The "try it" widget on both landing pages: three decisions and a risk level change the
+    monthly fun money. The numbers are illustrative, not from a profile. Styles in
+    static/tradeoff.css, behavior in _tradeoff_script.html. -#}
+<figure class="wb-widget" aria-label="Interactive example: change three decisions and a risk level to see monthly fun money">
+  <div class="wb-widget__eyebrow"><span>TRY IT / EXAMPLE</span><span>SAME PAYCHECK</span></div>
+  <div id="wb-ctrls"></div>
+  <div class="wb-widget__label-row"><span class="wb-widget__label">FUN MONEY EACH MONTH</span><span id="wb-level" class="wb-widget__level"></span></div>
+  <p class="wb-widget__fun" id="wb-funline"><span id="wb-fun"></span><span class="wb-widget__per"> / month</span></p>
+  <div class="wb-widget__chart">
+    <svg viewBox="0 0 300 110" width="100%" role="img" aria-label="Fun money rises as you take on more risk; the background shifts from green at low risk to red at high risk">
+      <defs>
+        <linearGradient id="riskgrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#BFD6A8"/><stop offset="0.5" stop-color="#F4B537"/><stop offset="1" stop-color="#C2452D"/></linearGradient>
+        <pattern id="riskhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2B1F17" stroke-width="1.5"/></pattern>
+        <clipPath id="abovezero"><rect id="wb-clip" x="0" y="0" width="300" height="0"/></clipPath>
+      </defs>
+      <rect id="wb-neg" x="0" y="0" width="300" height="0" fill="url(#riskhatch)" opacity="0.3"/>
+      <path id="wb-area" d="" fill="url(#riskgrad)" opacity="0.9" clip-path="url(#abovezero)"/>
+      <line id="wb-zero" x1="0" y1="0" x2="300" y2="0" stroke="#B9AC95" stroke-width="1" stroke-dasharray="3 3"/>
+      <path id="wb-curve" d="" fill="none" stroke="#2B1F17" stroke-width="2.5" stroke-linecap="round"/>
+      <line id="wb-guide" x1="0" y1="4" x2="0" y2="0" stroke="#2B1F17" stroke-width="1" opacity="0.35"/>
+      <circle id="wb-dot" cx="0" cy="0" r="8" stroke="#FFFBF3" stroke-width="3"/>
+    </svg>
+    <input id="wb-risk" class="wb-widget__range" type="range" min="0" max="100" step="1" value="35" aria-label="Risk level, from low to high">
+  </div>
+  <div class="wb-widget__axis"><span>Low risk · save more</span><span>High risk · spend more</span></div>
+  <p class="wb-widget__fine">Plans depend on how the market does. The more you save, the less you’re counting on it.</p>
+  <p id="wb-note" class="wb-widget__note" aria-live="polite"></p>
+</figure>

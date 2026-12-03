@@ -61,7 +61,7 @@ def csp_directives(resp):
 
 @pytest.mark.parametrize('path,status', [
     ('/', 200), ('/about', 200), ('/privacy', 200), ('/healthz', 200),
-    ('/static/styles.css', 200), ('/no-such-page', 404),
+    ('/static/site.css', 200), ('/no-such-page', 404),
 ])
 def test_security_headers_on_public_responses(client, path, status):
     resp = client.get(path)

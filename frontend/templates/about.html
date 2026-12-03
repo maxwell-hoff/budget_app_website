@@ -1,69 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>About — Garden Studio · Workbench Budgeting</title>
+{% extends "base.html" %}
+{% block title %}About Garden Studio · Workbench Budgeting{% endblock %}
+{% block meta %}
     <meta
       name="description"
       content="Garden Studio is the one-person software shop behind Workbench Budgeting — built by someone from corporate finance who wanted consumer tools that take your money seriously."
     />
     {% set og_title = "About Garden Studio · Workbench Budgeting" %}
     {% include "_social_meta.html" %}
+{%- endblock %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
-  </head>
-  <body>
-    <!-- ── Top navigation (app titlebar motif) ── -->
-    <nav class="nav">
-      <div class="wrap nav__inner">
-        <a class="nav__brand" href="/" aria-label="Workbench Budgeting home">
-          {% include "_logo_mark.html" %}
-          Workbench&nbsp;Budgeting
-        </a>
-        <span class="nav__spacer"></span>
-        <button
-          class="nav__toggle"
-          id="navToggle"
-          type="button"
-          aria-label="Open menu"
-          aria-controls="navLinks"
-          aria-expanded="false"
-        >
-          <span class="nav__toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-        </button>
-        <div class="nav__links" id="navLinks">
-          <a href="/#features">Features</a>
-          <a href="/#outcomes">Outcomes</a>
-          <a href="/about" aria-current="page">About</a>{% if config.ACCOUNTS_ENABLED %}{% if current_user.is_authenticated %}
-          <a href="/account">Account</a>{% else %}
-          <a href="/login">Log in</a>{% endif %}{% endif %}
-          <a href="/#download" class="btn btn--primary btn--sm nav__cta">Download</a>
-        </div>
-      </div>
-    </nav>
+{% block hero %}
+      <section class="wrap page-hero" aria-label="About">
+        <p class="eyebrow">About</p>
+        <h1 class="page-hero__title">Garden <em>Studio.</em></h1>
+        <p class="page-hero__lede">The one-person software shop behind Workbench Budgeting.</p>
+      </section>
+{% endblock %}
 
-    <!-- ── About hero ── -->
-    <header class="about-hero">
-      <div class="wrap">
-        <span class="kicker reveal-up d1">About</span>
-        <h1 class="about-hero__title reveal-up d2">Garden Studio</h1>
-        <p class="about-hero__lead reveal-up d3">
-          The one-person software shop behind Workbench Budgeting.
-        </p>
-      </div>
-    </header>
-
-    <!-- ── About body ── -->
-    <section class="section about" aria-label="About Garden Studio">
-      <div class="wrap about__inner">
-        <div class="prose on-scroll">
+{% block content %}
+      <section class="wrap page-body about-grid" aria-label="About Garden Studio">
+        <p class="eyebrow eyebrow--rust">The story</p>
+        <div class="prose prose--lead">
           <p>
             Garden Studio is a one-person software shop. The name comes from a period of
             garden leave between jobs — time I used to find out what I'd do if money wasn't
@@ -78,7 +35,7 @@
             but still the best option I had.
           </p>
           <p>
-            What frustrated me most about other consumer budgeting apps wasn't the interface. 
+            What frustrated me most about other consumer budgeting apps wasn't the interface.
             It was the accounting. Venmo
             transfers — a group dinner where four people pay you back the same night —
             completely breaking your spend totals. A big expense like a car downpayment being
@@ -92,87 +49,22 @@
             lack of trying but for lack of a tool that takes them seriously.
             <strong>Workbench is the app I needed. I think it might be the one they need too.</strong>
           </p>
+          <p>
+            I'm building it in public at
+            <a href="https://x.com/GardenStudio__" target="_blank" rel="noopener noreferrer">@GardenStudio__</a>.
+          </p>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ── Footer ── -->
-    <footer class="footer">
-      <div class="wrap footer__inner">
-        <span class="footer__brand">
-          {% include "_logo_mark.html" %}
-          Workbench Budgeting
-        </span>
-        <div class="footer__end">
-          <a href="https://gardenstudiosoftware.com" class="footer__social" target="_blank" rel="noopener noreferrer">Garden Studio Software</a>
-          <a href="https://x.com/GardenStudio__" class="footer__social" target="_blank" rel="noopener noreferrer" aria-label="Follow Garden Studio on X">
-            <svg class="footer__x-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"/>
-            </svg>
-            @GardenStudio__
-          </a>
-          {% include "_legal_links.html" %}
-          <span>&copy; <span id="year"></span> Garden Studio. All rights reserved.</span>
+      <section class="pullquote" aria-label="What Workbench is for">
+        <div class="wrap">
+          <p>Spend freely when it fits, cut back when it matters, and <em>always know which is which.</em></p>
         </div>
-      </div>
-    </footer>
+      </section>
 
-    <script nonce="{{ csp_nonce() }}">
-      document.getElementById("year").textContent = new Date().getFullYear();
-
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      /* ── Mobile nav toggle (hamburger → expanding menu) ── */
-      (function () {
-        const nav = document.querySelector(".nav");
-        const toggle = document.getElementById("navToggle");
-        const links = document.getElementById("navLinks");
-        if (!nav || !toggle || !links) return;
-
-        const setOpen = (open) => {
-          nav.classList.toggle("is-open", open);
-          toggle.setAttribute("aria-expanded", open ? "true" : "false");
-          toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-        };
-
-        toggle.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setOpen(!nav.classList.contains("is-open"));
-        });
-        links.addEventListener("click", (e) => {
-          if (e.target.closest("a")) setOpen(false);
-        });
-        document.addEventListener("click", (e) => {
-          if (nav.classList.contains("is-open") && !nav.contains(e.target)) setOpen(false);
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") setOpen(false);
-        });
-
-        const wide = window.matchMedia("(min-width: 821px)");
-        const onChange = () => { if (wide.matches) setOpen(false); };
-        if (wide.addEventListener) wide.addEventListener("change", onChange);
-        else if (wide.addListener) wide.addListener(onChange);
-      })();
-
-      const revealEls = document.querySelectorAll(".on-scroll");
-      if (reduceMotion || !("IntersectionObserver" in window)) {
-        revealEls.forEach((el) => el.classList.add("in-view"));
-      } else {
-        const io = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("in-view");
-                io.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.12 }
-        );
-        revealEls.forEach((el) => io.observe(el));
-      }
-    </script>
-    {% include "_engagement.html" %}
-  </body>
-</html>
+      <section class="wrap closing" aria-label="Try it">
+        <h2 class="display">Try Sam's profile <em>for free.</em></h2>
+        <p>Download the app and open the sample profile. No account, no card.</p>
+        <p class="closing__cta"><a class="btn btn--dark btn--lg" href="{{ url_for('index') }}#download">Download Workbench</a></p>
+      </section>
+{% endblock %}

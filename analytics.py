@@ -31,7 +31,9 @@ from models import SiteVisit, utcnow
 
 logger = logging.getLogger(__name__)
 
-PAGE_ENDPOINTS = {'index', 'about', 'privacy', 'terms', 'refunds'}
+PAGE_ENDPOINTS = {'index', 'classic', 'about', 'privacy', 'terms', 'refunds'}
+# The landing pages compared in site-stats' "by landing page" table.
+LANDING_PATHS = ('/', '/classic')
 RETENTION_DAYS = 365
 # Old rows are pruned on roughly one recorded visit in this many.
 PRUNE_ONE_IN = 200
@@ -176,12 +178,13 @@ def init_analytics(app):
 
 def classify(visits):
     """Group time-ordered visits into visitor-days: {(date, visitor): entry}, where entry has
-    class, source, host (first outside referrer), first (time), pages, downloads, agent."""
+    class, source, host (first outside referrer), first (time), landing (first page path),
+    pages, downloads, agent."""
     days = {}
     for visit in visits:
         entry = days.setdefault((visit.created_at.date(), visit.visitor), {
             'bot': False, 'engaged': False, 'host': None, 'first': visit.created_at,
-            'pages': 0, 'downloads': [], 'agent': visit.user_agent,
+            'landing': None, 'pages': 0, 'downloads': [], 'agent': visit.user_agent,
         })
         # Bot patterns are re-applied to stored user agents, so improving them fixes past reports.
         entry['bot'] |= visit.is_bot or is_bot_agent(visit.user_agent)
@@ -190,6 +193,7 @@ def classify(visits):
         elif visit.kind == 'page':
             entry['pages'] += 1
             entry['host'] = entry['host'] or visit.referrer
+            entry['landing'] = entry['landing'] or visit.path
         elif visit.kind == 'download':
             entry['downloads'].append(visit)
     for entry in days.values():
@@ -292,6 +296,8 @@ def site_stats_command(days, list_downloads, list_visitors):
         _table(('Site', 'Humans', 'Unverified', 'Bots'),
                [(h, c['human'], c['unverified'], c['bot']) for h, c in top], (28, 7, 11, 6))
 
+    _echo_landing_pages(visitor_days)
+
     platforms = defaultdict(Counter)
     for entry in visitor_days.values():
         for visit in entry['downloads']:
@@ -315,6 +321,25 @@ def site_stats_command(days, list_downloads, list_visitors):
         _echo_visitors(visitor_days)
     if list_downloads:
         _echo_downloads(visitor_days)
+
+
+def landing_page_rows(visitor_days):
+    """(landing path, humans, human downloaders, conversion %, human downloads) for each
+    landing page in LANDING_PATHS: how the main and classic landing pages compare."""
+    rows = []
+    for path in LANDING_PATHS:
+        humans = [e for e in visitor_days.values() if e['class'] == 'human' and e['landing'] == path]
+        downloaders = sum(1 for e in humans if e['downloads'])
+        rate = f'{100 * downloaders / len(humans):.1f}%' if humans else '-'
+        rows.append((path, len(humans), downloaders, rate, sum(len(e['downloads']) for e in humans)))
+    return rows
+
+
+def _echo_landing_pages(visitor_days):
+    rows = landing_page_rows(visitor_days)
+    if any(row[1] for row in rows):
+        click.echo('\nHuman visitors by landing page (the first page they viewed that day):')
+        _table(('Landing', 'Humans', 'Downloaded', 'Rate', 'Downloads'), rows, (12, 7, 11, 7, 10))
 
 
 def _echo_visitors(visitor_days):

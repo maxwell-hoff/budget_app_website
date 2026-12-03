@@ -1,0 +1,108 @@
+{#- Behavior for _tradeoff_widget.html; included at the end of both landing pages. -#}
+<script nonce="{{ csp_nonce() }}">
+/* The "try it" widget on the landing pages (_tradeoff_widget.html). Three decisions and a
+   risk level change the monthly fun money. Until someone touches it, it cycles through a
+   few combinations (unless the visitor prefers reduced motion). Illustrative numbers. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ctrls = $('wb-ctrls');
+  if (!ctrls) return;
+
+  var P = {
+    fg: '#2B1F17', muted: '#75675A', line: '#CDBFA8', selBg: '#2B1F17', selFg: '#FFFBF3', neg: '#A3341C',
+    dotRamp: ['#7FA85F', '#F4B537', '#C2452D'], textRamp: ['#3F6B2E', '#8A5200', '#A3341C'],
+  };
+  var st = { home: 'Rent', retire: '65', car: 'Keep', risk: 35, touched: false };
+  var timer = null, i = 0;
+  var hex = function (h) { return [1, 3, 5].map(function (k) { return parseInt(h.slice(k, k + 2), 16); }); };
+  var ramp = function (stops, t) {
+    var seg = t < 0.5 ? 0 : 1, u = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
+    var a = hex(stops[seg]), b = hex(stops[seg + 1]);
+    return 'rgb(' + a.map(function (c, k) { return Math.round(c + (b[k] - c) * u); }).join(',') + ')';
+  };
+  var fmt = function (n) { return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US'); };
+  var defs = [['home', 'Home', ['Rent', 'Buy']], ['retire', 'Retire at', ['65', '60']], ['car', 'Car', ['Keep', 'New']]];
+  var buttons = {};
+
+  defs.forEach(function (d) {
+    var row = document.createElement('div');
+    row.className = 'wb-widget__row';
+    var lab = document.createElement('span');
+    lab.className = 'wb-widget__row-label';
+    lab.textContent = d[1];
+    var grp = document.createElement('div');
+    grp.className = 'wb-widget__seg';
+    grp.setAttribute('role', 'group');
+    grp.setAttribute('aria-label', d[1]);
+    d[2].forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = v;
+      b.addEventListener('click', function () { var o = {}; o[d[0]] = v; stop(o); });
+      grp.appendChild(b);
+      buttons[d[0] + ':' + v] = b;
+    });
+    row.appendChild(lab);
+    row.appendChild(grp);
+    ctrls.appendChild(row);
+  });
+
+  function stop(o) { clearInterval(timer); o.touched = true; for (var k in o) st[k] = o[k]; render(); }
+  $('wb-risk').addEventListener('input', function (e) { stop({ risk: Number(e.target.value) }); });
+
+  function render() {
+    defs.forEach(function (d) {
+      d[2].forEach(function (v) {
+        buttons[d[0] + ':' + v].setAttribute('aria-pressed', st[d[0]] === v ? 'true' : 'false');
+      });
+    });
+    var cut = (st.home === 'Buy' ? 260 : 0) + (st.retire === '60' ? 330 : 0) + (st.car === 'New' ? 210 : 0);
+    var val = function (x) { return 720 - cut + 360 * (1 - (1 - x) * (1 - x)); };
+    var Y = function (v) { return 8 + (1100 - v) / 1350 * 100; };
+    var pts = [];
+    for (var k = 0; k <= 40; k++) { var x = k / 40; pts.push((x * 300).toFixed(1) + ' ' + Y(val(x)).toFixed(1)); }
+    var curve = 'M' + pts.join(' L');
+    var zeroY = Y(0);
+    var x0 = st.risk / 100;
+    var v = Math.round(val(x0) / 10) * 10;
+    var level = x0 < 0.34 ? 'Low' : (x0 < 0.67 ? 'Moderate' : 'High');
+    var funC = v < 0 ? P.neg : ramp(P.textRamp, x0);
+    $('wb-curve').setAttribute('d', curve);
+    $('wb-area').setAttribute('d', curve + ' L300 ' + zeroY.toFixed(1) + ' L0 ' + zeroY.toFixed(1) + ' Z');
+    $('wb-clip').setAttribute('height', zeroY.toFixed(1));
+    $('wb-neg').setAttribute('y', zeroY.toFixed(1));
+    $('wb-neg').setAttribute('height', (110 - zeroY).toFixed(1));
+    ['y1', 'y2'].forEach(function (a) { $('wb-zero').setAttribute(a, zeroY.toFixed(1)); });
+    $('wb-guide').setAttribute('x1', (x0 * 300).toFixed(1));
+    $('wb-guide').setAttribute('x2', (x0 * 300).toFixed(1));
+    $('wb-guide').setAttribute('y2', zeroY.toFixed(1));
+    $('wb-dot').setAttribute('cx', (x0 * 300).toFixed(1));
+    $('wb-dot').setAttribute('cy', Y(val(x0)).toFixed(1));
+    $('wb-dot').setAttribute('fill', v < 0 ? P.neg : ramp(P.dotRamp, x0));
+    $('wb-risk').value = st.risk;
+    $('wb-fun').textContent = fmt(v);
+    $('wb-funline').style.color = funC;
+    $('wb-level').textContent = level + ' risk';
+    $('wb-level').style.color = funC;
+    var note, noteC = P.muted;
+    if (v < 0) { note = 'This plan doesn’t work at this risk level. Take on more risk, or change a decision.'; noteC = P.neg; }
+    else if (val(0) < 0) { note = 'This plan only works if you’re comfortable counting on the market.'; noteC = P.neg; }
+    else if (!st.touched) { note = 'Tap or drag along the chart to choose your risk.'; }
+    else { note = fmt(v) + ' a month for fun, at ' + level.toLowerCase() + ' risk.'; }
+    $('wb-note').textContent = note;
+    $('wb-note').style.color = noteC;
+  }
+
+  render();
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (!reduce) {
+    var seq = [['Buy', '65', 'Keep', 50], ['Buy', '65', 'New', 70], ['Buy', '60', 'New', 15], ['Buy', '60', 'New', 85], ['Rent', '60', 'Keep', 40], ['Rent', '65', 'Keep', 30]];
+    timer = setInterval(function () {
+      var s = seq[i % seq.length]; i += 1;
+      st.home = s[0]; st.retire = s[1]; st.car = s[2]; st.risk = s[3];
+      render();
+    }, 2800);
+  }
+})();
+</script>

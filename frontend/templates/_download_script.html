@@ -1,0 +1,15 @@
+{#- Puts the visitor's platform first and makes it the filled button. -#}
+<script nonce="{{ csp_nonce() }}">
+  (function () {
+    var ua = navigator.userAgent || "";
+    if (!/Windows/i.test(ua)) return;
+    document.querySelectorAll("[data-downloads] .downloads__buttons").forEach(function (box) {
+      var win = box.querySelector('[data-platform="windows"]');
+      var mac = box.querySelector('[data-platform="mac"]');
+      if (!win || !mac) return;
+      box.insertBefore(win, mac);
+      win.classList.replace("btn--outline", "btn--dark");
+      mac.classList.replace("btn--dark", "btn--outline");
+    });
+  })();
+</script>

@@ -34,44 +34,72 @@ def test_pages_have_link_preview_card(app, client, path):
     assert client.get('/static/og-image.png').status_code == 200
 
 
+def test_classic_landing_page_renders_without_indexing(app, client):
+    app.config['PUBLIC_BASE_URL'] = 'https://workbenchbudgeting.com'
+    resp = client.get('/classic')
+    assert resp.status_code == 200
+    html = resp.get_data(as_text=True)
+    assert 'The budgeting app for <em>big decisions.</em>' in html
+    assert '<meta name="robots" content="noindex" />' in html
+    assert '<link rel="canonical" href="https://workbenchbudgeting.com/" />' in html
+
+
+def test_main_landing_page_is_indexed(client):
+    assert b'noindex' not in client.get('/').data
+
+
 PRE_LAUNCH_COPY = [
-    b'privately, and for free.',
-    b'Free tier',
-    b'Free to use. $8.99/month for easy bank account syncing.',
-    b'Downgrading to free keeps all your data.',
-    b'Free to use. Load the demo data',
+    b'free to use with your own numbers too',
+    b'Automatic bank syncing is $8.99 a month.',
+    b'downgrading to free keeps all your data.',
 ]
 LAUNCH_COPY = [
-    b'Plan from your real spending, privately.',
-    b'One subscription for the whole app. Bank syncing included.',
-    b'Sample profile',
-    b'first week free',
-    b'automatic bank account syncing included',
+    b'Your own numbers are $8.99 a month, automatic bank syncing included, after a free first week.',
     b'opens again when you resubscribe',
-    b'Explore a demo profile free, no account needed.',
+]
+LANDING_PAGES = ['/', '/classic']
+SHARED_LANDING_COPY = [
+    b"Try Sam's profile <em>for free.</em>",
+    b'Sam rents for $1,850 a month and wonders whether to buy.',
+    b'id="wb-ctrls"',
+    b'href="/download/mac-arm"',
+    b'href="/download/windows"',
+    b'href="/download/mac-x64"',
 ]
 
 
-def test_landing_page_keeps_pre_launch_copy_when_accounts_off(client):
-    html = client.get('/').data
-    for phrase in PRE_LAUNCH_COPY:
+@pytest.mark.parametrize('path', LANDING_PAGES)
+def test_landing_page_keeps_pre_launch_copy_when_accounts_off(client, path):
+    html = client.get(path).data
+    for phrase in PRE_LAUNCH_COPY + SHARED_LANDING_COPY:
         assert phrase in html, phrase
     for phrase in LAUNCH_COPY:
         assert phrase not in html, phrase
+    assert b'href="/login"' not in html
 
 
+@pytest.mark.parametrize('path', LANDING_PAGES)
 @pytest.mark.parametrize('signed_in', [False, True])
-def test_landing_page_shows_launch_copy_when_accounts_on(accounts_client, make_user, signed_in):
+def test_landing_page_shows_launch_copy_when_accounts_on(accounts_client, make_user, signed_in, path):
     if signed_in:
         make_user()
         password_login(accounts_client)
-    html = accounts_client.get('/').data
-    for phrase in LAUNCH_COPY:
+    html = accounts_client.get(path).data
+    for phrase in LAUNCH_COPY + SHARED_LANDING_COPY:
         assert phrase in html, phrase
     for phrase in PRE_LAUNCH_COPY:
         assert phrase not in html, phrase
-    assert html.count(b'<article class="pricing__tier') == 2
-    assert b'Downgrading' not in html and b'Free to use' not in html
+    assert (b'href="/account"' in html) == signed_in
+    assert (b'href="/login"' in html) == (not signed_in)
+
+
+@pytest.mark.parametrize('path', ['/', '/classic', '/about', '/privacy'])
+def test_pages_use_the_new_icon(client, path):
+    html = client.get(path).data
+    assert b'href="/static/favicon.svg"' in html
+    assert b'href="/static/apple-touch-icon.png"' in html
+    assert client.get('/static/favicon.svg').status_code == 200
+    assert client.get('/static/apple-touch-icon.png').status_code == 200
 
 
 LEGAL_LINKS = (b'href="/privacy"', b'href="/terms"', b'href="/refunds"')
@@ -93,7 +121,8 @@ def footer(html):
 def test_legal_pages_render(client, path, heading, phrases):
     resp = client.get(path)
     assert resp.status_code == 200
-    assert b'<h1 class="about-hero__title">' + heading + b'</h1>' in resp.data
+    assert b'<h1 class="page-hero__title">' + heading + b'</h1>' in resp.data
+    assert b'<title>' + heading + b' \xc2\xb7 Workbench Budgeting</title>' in resp.data
     assert f'mailto:{serve.LEGAL_CONTACT_EMAIL}'.encode() in resp.data
     assert b'Last updated' in resp.data
     for phrase in phrases:
@@ -128,7 +157,7 @@ def assert_legal_links(pages):
 
 def test_every_page_footer_links_legal_pages(client):
     pages = html_pages(client)
-    assert {'/', '/about', '/privacy', '/terms', '/refunds'} <= set(pages)
+    assert {'/', '/classic', '/about', '/privacy', '/terms', '/refunds'} <= set(pages)
     assert_legal_links(pages)
 
 
