@@ -13,6 +13,7 @@ SIZE = TARGET * SS
 
 C_INK = (43, 31, 23, 255)     # #2B1F17, the future path and dots
 C_RUST = (138, 82, 0, 255)    # #8A5200, the spent path
+C_WHITE = (255, 255, 255, 255)  # the future path's end dot
 
 
 def cubic(p0, p1, p2, p3, steps=800):
@@ -50,7 +51,8 @@ dot(d, 21, 8, 2.5, C_RUST)
 
 # Future path + end dot
 stroke(d, cubic((7, 16), (13, 16), (18, 23), (26, 23)), 3, C_INK)
-dot(d, 26, 23, 3, C_INK)
+dot(d, 26, 23, 3.4, C_INK)     # white dot with a 1.6-wide ink outline
+dot(d, 26, 23, 1.8, C_WHITE)
 
 img = img.resize((TARGET, TARGET), Image.LANCZOS)
 out = "frontend/static/favicon-1024.png"
