@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-{#- Shared layout for every page except the classic landing page (classic.html): the
+{#- Shared layout for every page except the main landing page (index.html): the
     sun-yellow top band with the nav (pages fill it with `hero`), the main content, and
     the footer. Marketing pages count engagement for analytics.py; account pages turn
     that off by emptying the `engagement` block. -#}
+{#- On the editorial landing page the brand, nav and Download links stay on that page. -#}
+{%- set landing = url_for('editorial') if request.endpoint == 'editorial' else url_for('index') %}
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -25,14 +27,14 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="top">
       <header class="wrap site-nav" id="siteNav">
-        <a class="brand" href="{{ url_for('index') }}" aria-label="Workbench Budgeting home">
+        <a class="brand" href="{{ landing }}" aria-label="Workbench Budgeting home">
           {% include "_logo_mark.html" %}<span class="brand__name">Workbench Budgeting</span>
         </a>
         <div class="site-nav__end">
           <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-expanded="false">Menu</button>
           <nav class="nav-links" id="navLinks" aria-label="Main">
-            <a href="{{ url_for('index') }}#story">How it works</a>
-            <a href="{{ url_for('index') }}#pricing">Pricing</a>
+            <a href="{{ landing }}#story">How it works</a>
+            <a href="{{ landing }}#pricing">Pricing</a>
             <a href="{{ url_for('about') }}"{% if request.endpoint == 'about' %} aria-current="page"{% endif %}>About</a>
             {%- if config.ACCOUNTS_ENABLED %}{% if current_user.is_authenticated %}
             <a href="{{ url_for('account.account') }}"{% if request.endpoint == 'account.account' %} aria-current="page"{% endif %}>Account</a>
@@ -40,7 +42,7 @@
             <a href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Log in</a>
             {%- endif %}{% endif %}
           </nav>
-          <a class="btn btn--dark" href="{{ url_for('index') }}#download">Download</a>
+          <a class="btn btn--dark" href="{{ landing }}#download">Download</a>
         </div>
       </header>
       {% block hero %}{% endblock %}

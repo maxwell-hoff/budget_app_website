@@ -34,18 +34,29 @@ def test_pages_have_link_preview_card(app, client, path):
     assert client.get('/static/og-image.png').status_code == 200
 
 
-def test_classic_landing_page_renders_without_indexing(app, client):
+def test_editorial_landing_page_renders_without_indexing(app, client):
     app.config['PUBLIC_BASE_URL'] = 'https://workbenchbudgeting.com'
-    resp = client.get('/classic')
+    resp = client.get('/editorial')
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
-    assert 'The budgeting app for <em>big decisions.</em>' in html
+    assert '<span>big decisions.</span>' in html
+    assert 'og:image' not in html
+    # Its nav keeps visitors on the editorial page.
+    assert 'href="/editorial#download"' in html and 'href="/editorial#story"' in html
     assert '<meta name="robots" content="noindex" />' in html
     assert '<link rel="canonical" href="https://workbenchbudgeting.com/" />' in html
 
 
-def test_main_landing_page_is_indexed(client):
-    assert b'noindex' not in client.get('/').data
+def test_main_landing_page_is_the_classic_design_and_indexed(client):
+    html = client.get('/').data
+    assert b'The budgeting app for <em>big decisions.</em>' in html
+    assert b'/static/classic.css' in html
+    assert b'noindex' not in html and b'rel="canonical"' not in html
+
+
+def test_inner_pages_link_back_to_the_main_landing_page(client):
+    html = client.get('/about').data
+    assert b'href="/#download"' in html and b'href="/editorial' not in html
 
 
 PRE_LAUNCH_COPY = [
@@ -57,7 +68,7 @@ LAUNCH_COPY = [
     b'Your own numbers are $8.99 a month, automatic bank syncing included, after a free first week.',
     b'opens again when you resubscribe',
 ]
-LANDING_PAGES = ['/', '/classic']
+LANDING_PAGES = ['/', '/editorial']
 SHARED_LANDING_COPY = [
     b"Try Sam's profile <em>for free.</em>",
     b'Sam rents for $1,850 a month and wonders whether to buy.',
@@ -93,7 +104,7 @@ def test_landing_page_shows_launch_copy_when_accounts_on(accounts_client, make_u
     assert (b'href="/login"' in html) == (not signed_in)
 
 
-@pytest.mark.parametrize('path', ['/', '/classic', '/about', '/privacy'])
+@pytest.mark.parametrize('path', ['/', '/editorial', '/about', '/privacy'])
 def test_pages_use_the_new_icon(client, path):
     html = client.get(path).data
     assert b'href="/static/favicon.svg"' in html
@@ -157,7 +168,7 @@ def assert_legal_links(pages):
 
 def test_every_page_footer_links_legal_pages(client):
     pages = html_pages(client)
-    assert {'/', '/classic', '/about', '/privacy', '/terms', '/refunds'} <= set(pages)
+    assert {'/', '/editorial', '/about', '/privacy', '/terms', '/refunds'} <= set(pages)
     assert_legal_links(pages)
 
 
