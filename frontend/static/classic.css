@@ -114,6 +114,23 @@ a:hover {
   font-size: 14px;
 }
 
+/* Marigold intro: the header and hero bands */
+.c-top {
+  background: var(--sun);
+}
+.c-top .c-header {
+  border-bottom-color: rgba(43, 31, 23, 0.22);
+}
+.c-top .c-kicker {
+  color: var(--ink);
+}
+.c-top .c-rule {
+  background: var(--ink);
+}
+.c-top .c-btn--line:hover {
+  background: rgba(43, 31, 23, 0.08);
+}
+
 /* Header */
 .c-header {
   max-width: 1120px;
@@ -254,13 +271,11 @@ a:hover {
 }
 
 /* Chapters */
+/* One chapter per row at every width, in a centered reading column. */
 .c-chapters {
-  max-width: 1120px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 96px 32px 40px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
-  gap: 0 80px;
 }
 .c-chapter {
   padding: 40px 0;

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{#- The editorial landing page at /editorial: an alternate design of index.html (the main
+    landing page), kept for comparing conversion. Same story, numbers and offer as
+    index.html (see the note there about Sam's numbers). It isn't indexed and points search
+    engines at / as the canonical page; base.html keeps its nav and Download links on this
+    page. analytics.py counts its views, and `flask site-stats` splits visitors and
+    downloads by landing page. -#}
+{% block title %}Workbench Budgeting · The budgeting app for big decisions{% endblock %}
+{% block meta %}
+    <meta name="description" content="Workbench Budgeting runs your everyday budget and compares big decisions side by side: rent or buy, new car or used, when to retire." />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="{{ (config.PUBLIC_BASE_URL or request.host_url.rstrip('/')) }}/" />
+{%- endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='tradeoff.css') }}" />
+{%- endblock %}
+{% block body_class %}home{% endblock %}
+
+{% block hero %}
+      <section class="wrap hero" aria-label="Introduction">
+        <p class="eyebrow">Budgeting + forecasting</p>
+        <h1 class="display hero__title"><span class="hero__line"><span>The budgeting app</span></span> <span class="hero__line"><span>for</span></span> <span class="hero__line"><span>big decisions.</span></span></h1>
+        <div class="hero__row">
+          <div class="hero__lede">
+            <p>The home you buy decides how often you can eat out. How often you eat out decides when you can retire. Workbench shows you the tradeoffs, so you can pick the ones you actually want.</p>
+            <a class="link-arrow" href="#story">See how it works →</a>
+          </div>
+          {% include "_tradeoff_widget.html" %}
+        </div>
+      </section>
+{% endblock %}
+
+{% block content %}
+      <div class="marquee" aria-hidden="true">
+        <div>Track → Plan → Compare → Adjust → Track → Plan → Compare → Adjust → Track → Plan → Compare → Adjust → Track → Plan → Compare → Adjust → </div>
+      </div>
+
+      <section class="wrap story" id="story" aria-labelledby="storyTitle">
+        <span id="how-it-works"></span>
+        <div class="story__head">
+          <p class="eyebrow eyebrow--rust">A sample profile</p>
+          <div class="story__intro">
+            <h2 class="display" id="storyTitle">Sam rents for $1,850 a month and wonders whether to buy.</h2>
+            <p>Here's how Sam works through it. Sam is the sample profile that comes with the app, so you can open the same numbers in the free demo and click around yourself.</p>
+          </div>
+        </div>
+
+        <div class="chapters">
+          <article class="chapter">
+            <span class="chapter__num" aria-hidden="true">01</span>
+            <div class="chapter__text">
+              <h3 class="display">Start with what you have.</h3>
+              <p>Sam connects accounts and answers about 10 minutes of questions. Shared bills get split, paybacks from friends get matched, and everything lands in one place.</p>
+            </div>
+            <dl class="ledger chapter__proof">
+              <div><dt>Checking</dt><dd>$7,200</dd></div>
+              <div><dt>Brokerage</dt><dd>$54,000</dd></div>
+              <div><dt>Rent</dt><dd>$1,850 / month</dd></div>
+              <div><dt>Student loan</dt><dd>$248 / month</dd></div>
+            </dl>
+          </article>
+
+          <article class="chapter">
+            <span class="chapter__num" aria-hidden="true">02</span>
+            <div class="chapter__text">
+              <h3 class="display">Say what you want out of life.</h3>
+              <p>Not a budget yet. Just the things that matter: a place to own someday, maybe a family, retiring while it's still fun.</p>
+            </div>
+            <ul class="goals chapter__proof">
+              <li>Buy a home in 2 years</li>
+              <li>Maybe kids, maybe not</li>
+              <li>Retire around 65</li>
+            </ul>
+          </article>
+
+          <article class="chapter">
+            <span class="chapter__num" aria-hidden="true">03</span>
+            <div class="chapter__text">
+              <h3 class="display">See the paths side by side.</h3>
+              <p>Keep renting, or buy? Workbench forecasts every path side by side, at different levels of market risk: what each does to day-to-day spending, savings and retirement. Nobody tells Sam which is right.</p>
+            </div>
+            <div class="chapter__proof">
+              <table class="paths">
+                <thead><tr><th scope="col"><span class="visually-hidden">In today's dollars</span></th><th scope="col">Rent</th><th scope="col">Suburbs</th><th scope="col">City</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Home price</th><td>—</td><td>$425k</td><td>$600k</td></tr>
+                  <tr><th scope="row">Cash to buy</th><td>—</td><td>$55k</td><td>$78k</td></tr>
+                  <tr><th scope="row">Monthly housing</th><td>$1,850</td><td>$3,410</td><td>$4,810</td></tr>
+                </tbody>
+              </table>
+              <p class="fineprint">Buying in two years with 10% down and a 6.25% mortgage. Housing includes property tax, insurance and upkeep.</p>
+            </div>
+          </article>
+
+          <article class="chapter">
+            <span class="chapter__num" aria-hidden="true">04</span>
+            <div class="chapter__text">
+              <h3 class="display">Make the call, then live on the plan.</h3>
+              <p>Sam picks a path, and it becomes the monthly budget. Day to day, Workbench tracks spending against it. When life changes, Sam checks in and the plan adjusts.</p>
+            </div>
+            <div class="chapter__proof">
+              <p class="figure__label">Sam's monthly savings</p>
+              <p class="figure__value">$1,700<span> a month</span></p>
+              <p class="figure__note">Tracked against the plan every month, so Sam knows whether the home is still on schedule.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap statement" aria-label="Why it works">
+        <p class="display statement__title">All in one place, so you always know <em>what you’re trading.</em></p>
+        <p>When your everyday spending and your biggest plans live together, every choice shows you what it costs somewhere else. Spend freely when it fits, cut back when it matters, and always know which is which. And Workbench runs on your own computer: your data is never sold, and never used to train AI.</p>
+      </section>
+
+      <section class="offer" id="pricing" aria-labelledby="offerTitle">
+        <div class="wrap offer__inner" id="download">
+          <div class="offer__copy">
+            <h2 class="display" id="offerTitle">Try Sam's profile <em>for free.</em></h2>
+            <p>{% include "_offer.html" %}</p>
+          </div>
+          {% include "_download_buttons.html" %}
+        </div>
+      </section>
+
+      <section class="wrap closing" aria-label="Our view">
+        <h2 class="display">A plan isn't <em>a rulebook.</em></h2>
+        <p>You don't budget so you can live by a spreadsheet. You budget so the future stops nagging at you. When you've thought ahead about the big things, you can stop worrying about them and enjoy what's in front of you.</p>
+      </section>
+{% endblock %}
+
+{% block scripts %}
+    {% include "_tradeoff_script.html" %}
+    {% include "_download_script.html" %}
+{%- endblock %}

@@ -136,7 +136,7 @@ def test_engagement_ignores_unknown_pages_and_junk(app, client, body):
 
 
 def test_pages_include_the_engagement_script(client):
-    for path in ('/', '/classic', '/about', '/privacy'):
+    for path in ('/', '/editorial', '/about', '/privacy'):
         page = client.get(path, headers=BROWSER).get_data(as_text=True)
         assert '/visit/engaged' in page and 'isTrusted' in page
 
@@ -262,17 +262,17 @@ def test_site_stats_compares_landing_pages(app, client):
 
     visit('203.0.113.1', '/', download=True)
     visit('203.0.113.2', '/')
-    visit('203.0.113.3', '/classic', download=True)
-    visit('203.0.113.4', '/classic', interact=False, download=True)  # unverified: not counted
+    visit('203.0.113.3', '/editorial', download=True)
+    visit('203.0.113.4', '/editorial', interact=False, download=True)  # unverified: not counted
     # The landing page is the first page of the day, even if the visitor moves on to the other.
-    visit('203.0.113.5', '/classic')
+    visit('203.0.113.5', '/editorial')
     client.get('/', headers=BROWSER, environ_base={'REMOTE_ADDR': '203.0.113.5'})
 
     table = section(site_stats(app), 'Human visitors by landing page')
     assert f'{"/":<12}{2:>7}{1:>11}{"50.0%":>7}{1:>10}' in table
-    assert f'{"/classic":<12}{2:>7}{1:>11}{"50.0%":>7}{1:>10}' in table
+    assert f'{"/editorial":<12}{2:>7}{1:>11}{"50.0%":>7}{1:>10}' in table
 
 
 def test_site_stats_skips_landing_table_without_humans(app, client):
-    client.get('/classic', headers=BROWSER)
+    client.get('/editorial', headers=BROWSER)
     assert 'by landing page' not in site_stats(app)

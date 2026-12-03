@@ -31,9 +31,9 @@ from models import SiteVisit, utcnow
 
 logger = logging.getLogger(__name__)
 
-PAGE_ENDPOINTS = {'index', 'classic', 'about', 'privacy', 'terms', 'refunds'}
+PAGE_ENDPOINTS = {'index', 'editorial', 'about', 'privacy', 'terms', 'refunds'}
 # The landing pages compared in site-stats' "by landing page" table.
-LANDING_PATHS = ('/', '/classic')
+LANDING_PATHS = ('/', '/editorial')
 RETENTION_DAYS = 365
 # Old rows are pruned on roughly one recorded visit in this many.
 PRUNE_ONE_IN = 200
@@ -325,7 +325,7 @@ def site_stats_command(days, list_downloads, list_visitors):
 
 def landing_page_rows(visitor_days):
     """(landing path, humans, human downloaders, conversion %, human downloads) for each
-    landing page in LANDING_PATHS: how the main and classic landing pages compare."""
+    landing page in LANDING_PATHS: how the main and editorial landing pages compare."""
     rows = []
     for path in LANDING_PATHS:
         humans = [e for e in visitor_days.values() if e['class'] == 'human' and e['landing'] == path]

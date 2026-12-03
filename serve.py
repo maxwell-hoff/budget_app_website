@@ -38,9 +38,9 @@ def index():
     return render_template('index.html')
 
 
-def classic():
-    """Alternate landing page (classic.html) for comparing conversion against index."""
-    return render_template('classic.html')
+def editorial():
+    """Alternate landing page (editorial.html) for comparing conversion against index."""
+    return render_template('editorial.html')
 
 
 def about():
@@ -179,7 +179,7 @@ def create_app(test_config=None):
             app.register_blueprint(plaid_webhook.bp)
 
     app.add_url_rule('/', view_func=index)
-    app.add_url_rule('/classic', view_func=classic)
+    app.add_url_rule('/editorial', view_func=editorial)
     app.add_url_rule('/about', view_func=about)
     app.add_url_rule('/privacy', view_func=privacy)
     app.add_url_rule('/terms', view_func=terms)
