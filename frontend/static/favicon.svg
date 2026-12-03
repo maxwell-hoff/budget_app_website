@@ -1,8 +1,17 @@
 <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-  <!-- The Workbench mark: one path that splits into two choices. -->
-  <rect width="32" height="32" rx="8" fill="#F4B537"/>
-  <path d="M16 26.5V17.5M16 17.5C16 12.5 9.5 13 9.5 7.5M16 17.5C16 12.5 22.5 13 22.5 7.5"
-        fill="none" stroke="#2B1F17" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="9.5" cy="6.8" r="2.1" fill="#2B1F17"/>
-  <circle cx="22.5" cy="6.8" r="2.1" fill="#2B1F17"/>
+  <!-- The Workbench mark: start dot, spent path (up), future path (down).
+       Ink and rust on light browser tabs; sun yellow and tan on dark ones. -->
+  <style>
+    .spent { stroke: #8A5200; } .spent-dot { fill: #8A5200; }
+    .future { stroke: #2B1F17; } .dot { fill: #2B1F17; }
+    @media (prefers-color-scheme: dark) {
+      .spent { stroke: #D8B98A; } .spent-dot { fill: #D8B98A; }
+      .future { stroke: #F4B537; } .dot { fill: #F4B537; }
+    }
+  </style>
+  <path class="spent" d="M7 16 C12 16 14 8 21 8" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+  <circle class="spent-dot" cx="21" cy="8" r="2.5"/>
+  <path class="future" d="M7 16 C13 16 18 23 26 23" fill="none" stroke-width="3" stroke-linecap="round"/>
+  <circle class="dot" cx="7" cy="16" r="3"/>
+  <circle class="dot" cx="26" cy="23" r="3"/>
 </svg>

@@ -181,8 +181,8 @@ video {
 }
 .brand .logo-mark {
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 32px;
   display: block;
 }
 .brand__name {
@@ -191,8 +191,8 @@ video {
   line-height: 1;
 }
 .brand--small .logo-mark {
-  width: 28px;
-  height: 28px;
+  width: 31px;
+  height: 26px;
 }
 .brand--small .brand__name {
   font-size: 22px;
@@ -286,8 +286,8 @@ video {
     font-size: 18px;
   }
   .brand .logo-mark {
-    width: 30px;
-    height: 30px;
+    width: 33px;
+    height: 28px;
   }
   .site-nav .btn {
     padding: 10px 14px;
