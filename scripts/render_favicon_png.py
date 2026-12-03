@@ -1,8 +1,8 @@
 """Render frontend/static/favicon.svg to a 1024x1024 PNG.
 
-The SVG is simple (circles + cubic Bezier strokes with round caps), so we
-rasterize it directly with Pillow using 4x supersampling for clean edges.
-No native libraries (Cairo, etc.) required.
+The mark is a rounded square with one path that splits into two (straight line, two
+cubic Bezier strokes with round caps, two dots), so we rasterize it directly with Pillow
+using 4x supersampling for clean edges. No native libraries (Cairo, etc.) required.
 """
 from PIL import Image, ImageDraw
 
@@ -12,8 +12,8 @@ SS = 4                # supersampling factor
 F = TARGET * SS / VIEWBOX   # user-unit -> internal-pixel scale
 SIZE = TARGET * SS
 
-C_ACCENT = (56, 189, 248, 255)   # #38bdf8
-C_SLATE = (100, 116, 139, 255)   # #64748b
+C_SUN = (244, 181, 55, 255)   # #F4B537
+C_INK = (43, 31, 23, 255)     # #2B1F17
 
 
 def cubic(p0, p1, p2, p3, steps=800):
@@ -42,16 +42,16 @@ def stroke(draw, pts, width, color):
 img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
 
-# Origin dot
-dot(d, 7, 16, 3, C_ACCENT)
+# Tile
+d.rounded_rectangle([0, 0, SIZE - 1, SIZE - 1], radius=8 * F, fill=C_SUN)
 
-# Spent path + end dot
-stroke(d, cubic((7, 16), (12, 16), (14, 8), (21, 8)), 2.5, C_SLATE)
-dot(d, 21, 8, 2.5, C_SLATE)
-
-# Future path + end dot
-stroke(d, cubic((7, 16), (13, 16), (18, 23), (26, 23)), 3, C_ACCENT)
-dot(d, 26, 23, 3, C_ACCENT)
+# Trunk, then the two branches, then a dot at the end of each
+W = 2.8
+stroke(d, [(16, 26.5 - i * 9 / 200) for i in range(201)], W, C_INK)
+stroke(d, cubic((16, 17.5), (16, 12.5), (9.5, 13), (9.5, 7.5)), W, C_INK)
+stroke(d, cubic((16, 17.5), (16, 12.5), (22.5, 13), (22.5, 7.5)), W, C_INK)
+dot(d, 9.5, 6.8, 2.1, C_INK)
+dot(d, 22.5, 6.8, 2.1, C_INK)
 
 img = img.resize((TARGET, TARGET), Image.LANCZOS)
 out = "frontend/static/favicon-1024.png"

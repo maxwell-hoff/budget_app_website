@@ -1,8 +1,7 @@
 {% extends "auth/base.html" %}
 {% from "auth/_field.html" import field %}
-{% block title %}Enter your code{% endblock %}
-{% block card_name %}sign_in_code{% endblock %}
-{% block content %}
+{% block page_title %}Enter your code{% endblock %}
+{% block card_content %}
   <h1 class="auth-card__title">{{ 'Confirm your email' if purpose == 'signup' else 'Check your email' }}</h1>
   {% if error %}
     <p class="auth-form__alert" role="alert">{{ error }}</p>

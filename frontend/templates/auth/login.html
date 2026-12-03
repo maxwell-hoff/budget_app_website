@@ -1,9 +1,8 @@
 {% extends "auth/base.html" %}
 {% from "auth/_field.html" import field %}
 {% from "auth/_google_button.html" import google_button %}
-{% block title %}Log in{% endblock %}
-{% block card_name %}log_in{% endblock %}
-{% block content %}
+{% block page_title %}Log in{% endblock %}
+{% block card_content %}
   <h1 class="auth-card__title">Log in</h1>
   {% if error %}
     <p class="auth-form__alert" role="alert">{{ error }}</p>

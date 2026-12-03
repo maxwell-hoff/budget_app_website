@@ -1,59 +1,35 @@
-/* Account pages (sign up, log in). Builds on the variables in styles.css. */
+/* Account pages (sign up, log in, account). Builds on the variables in site.css. */
 
 .auth {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  min-height: calc(100vh - 160px);
-  padding: 4.5rem 1rem 5rem;
+  padding: 4.5rem 1.25rem 6rem;
+  background:
+    linear-gradient(var(--sun), var(--sun)) top / 100% 7rem no-repeat,
+    var(--paper);
 }
 
 .auth-card {
-  width: min(420px, 100%);
+  width: min(440px, 100%);
   background: var(--surface-1);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-pop);
-  overflow: hidden;
 }
 .auth-card--wide {
-  width: min(540px, 100%);
-}
-.auth-card__bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  background: linear-gradient(180deg, var(--titlebar), var(--titlebar-2));
-}
-.auth-card__bar .dots {
-  display: flex;
-  gap: 5px;
-}
-.auth-card__bar .dots span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.28);
-}
-.auth-card__bar .dots span:first-child {
-  background: var(--accent);
-}
-.auth-card__name {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
+  width: min(560px, 100%);
 }
 .auth-card__body {
-  padding: 1.5rem 1.5rem 1.25rem;
+  padding: 2rem 2rem 1.75rem;
 }
 .auth-card__title {
   margin: 0 0 1.25rem;
   font-family: var(--font-serif);
-  font-size: 1.6rem;
-  font-weight: 600;
+  font-size: 2.4rem;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 .auth-card__text {
@@ -226,8 +202,8 @@
 .account-section__title {
   margin: 0 0 1rem;
   font-family: var(--font-serif);
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.6rem;
+  font-weight: 400;
   color: var(--ink);
 }
 .account-optional summary {
@@ -308,4 +284,12 @@
   width: 100%;
   justify-content: center;
   margin-top: 0.4rem;
+}
+@media (max-width: 480px) {
+  .auth {
+    padding-top: 2.5rem;
+  }
+  .auth-card__body {
+    padding: 1.5rem 1.25rem 1.25rem;
+  }
 }
