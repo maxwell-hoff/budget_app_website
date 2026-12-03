@@ -12,7 +12,6 @@
   border: 1px solid #2B1F17;
 }
 .wb-widget__eyebrow,
-.wb-widget__label-row,
 .wb-widget__axis {
   display: flex;
   justify-content: space-between;
@@ -63,14 +62,13 @@
   outline: 2px solid #8A5200;
   outline-offset: -3px;
 }
-.wb-widget__label-row {
+.wb-widget__result {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  margin: 18px 0 4px;
-}
-.wb-widget__label {
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: #75675A;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 18px 0 8px;
 }
 .wb-widget__level {
   font-size: 13px;
@@ -78,13 +76,19 @@
   transition: color 300ms;
 }
 .wb-widget__fun {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 40px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   transition: color 300ms;
+}
+.wb-widget__fun-label {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #2B1F17;
 }
 .wb-widget__per {
   font-size: 15px;

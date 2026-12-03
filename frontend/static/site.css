@@ -353,7 +353,10 @@ video {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: 0.06em;
+  /* Room for descenders (g, p, y): the line clips its text while it rises into place.
+     The negative margin keeps the lines as close together as before. */
+  padding-bottom: 0.2em;
+  margin-bottom: -0.14em;
 }
 .hero__line > span {
   display: inline-block;
@@ -366,7 +369,7 @@ video {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 40px;
   margin-top: 56px;
 }

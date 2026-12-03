@@ -56,15 +56,15 @@
         buttons[d[0] + ':' + v].setAttribute('aria-pressed', st[d[0]] === v ? 'true' : 'false');
       });
     });
-    var cut = (st.home === 'Buy' ? 260 : 0) + (st.retire === '60' ? 330 : 0) + (st.car === 'New' ? 210 : 0);
-    var val = function (x) { return 720 - cut + 360 * (1 - (1 - x) * (1 - x)); };
-    var Y = function (v) { return 8 + (1100 - v) / 1350 * 100; };
+    var cut = (st.home === 'Buy' ? 130 : 0) + (st.retire === '60' ? 165 : 0) + (st.car === 'New' ? 105 : 0);
+    var val = function (x) { return 360 - cut + 180 * (1 - (1 - x) * (1 - x)); };
+    var Y = function (v) { return 8 + (550 - v) / 675 * 100; };
     var pts = [];
     for (var k = 0; k <= 40; k++) { var x = k / 40; pts.push((x * 300).toFixed(1) + ' ' + Y(val(x)).toFixed(1)); }
     var curve = 'M' + pts.join(' L');
     var zeroY = Y(0);
     var x0 = st.risk / 100;
-    var v = Math.round(val(x0) / 10) * 10;
+    var v = Math.round(val(x0) / 5) * 5;
     var level = x0 < 0.34 ? 'Low' : (x0 < 0.67 ? 'Moderate' : 'High');
     var funC = v < 0 ? P.neg : ramp(P.textRamp, x0);
     $('wb-curve').setAttribute('d', curve);
@@ -88,7 +88,7 @@
     if (v < 0) { note = 'This plan doesn’t work at this risk level. Take on more risk, or change a decision.'; noteC = P.neg; }
     else if (val(0) < 0) { note = 'This plan only works if you’re comfortable counting on the market.'; noteC = P.neg; }
     else if (!st.touched) { note = 'Tap or drag along the chart to choose your risk.'; }
-    else { note = fmt(v) + ' a month for fun, at ' + level.toLowerCase() + ' risk.'; }
+    else { note = fmt(v) + '/month for fun, at ' + level.toLowerCase() + ' risk.'; }
     $('wb-note').textContent = note;
     $('wb-note').style.color = noteC;
   }
