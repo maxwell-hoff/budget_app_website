@@ -2,10 +2,11 @@
 {#- The main landing page (the "classic" design: EB Garamond, centered, chapter-book
     layout, marigold intro; styles in static/classic.css). Standalone, not on base.html.
     editorial.html at /editorial is an alternate design for comparing conversion; keep
-    the story, numbers and offer in step between them. Sam is the Sample profile that
+    the story, numbers and offer in step between them. Bob is the Sample profile that
     ships with the desktop app: the numbers come from ../budget_app/sample_personas/sample.yaml
     (balances, rent, savings) and backend/sample_scenarios.py (home prices, 10% down + 3%
     closing, 6.25% mortgage bought in 2 years, 2.5% a year for tax, insurance and upkeep). -#}
+{%- from "_paths_table.html" import paths_table %}
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -64,16 +65,16 @@
       <section class="c-dark" id="story" aria-labelledby="storyTitle">
         <div class="c-dark__inner">
           <p class="c-kicker c-kicker--sun">A sample profile</p>
-          <h2 id="storyTitle">Sam rents for $1,850 a month and wonders whether to buy.</h2>
-          <p>Here's how Sam works through it. Sam is the sample profile that comes with the app, so you can open the same numbers in the free demo and click around yourself.</p>
+          <h2 id="storyTitle">Bob rents for $1,850 a month and wonders whether to buy.</h2>
+          <p>Here's how Bob works through it. Bob is the sample profile that comes with the app, so you can open the same numbers in the free demo and click around yourself.</p>
         </div>
       </section>
 
-      <section class="c-chapters" aria-label="Sam's story">
+      <section class="c-chapters" aria-label="Bob's story">
         <article class="c-chapter">
-          <p class="c-chapter__num">Chapter I</p>
+          <p class="c-chapter__num">I</p>
           <h3>Start with what you have.</h3>
-          <p class="c-chapter__text">Sam connects accounts and answers about 10 minutes of questions. Shared bills get split, paybacks from friends get matched, and everything lands in one place.</p>
+          <p class="c-chapter__text">Bob connects accounts and answers about 10 minutes of questions. Shared bills get split, paybacks from friends get matched, and everything lands in one place.</p>
           <dl class="c-ledger">
             <div><dt>Checking</dt><dd>$7,200</dd></div>
             <div><dt>Brokerage</dt><dd>$54,000</dd></div>
@@ -81,34 +82,28 @@
           </dl>
         </article>
         <article class="c-chapter">
-          <p class="c-chapter__num">Chapter II</p>
+          <p class="c-chapter__num">II</p>
           <h3>Say what you want out of life.</h3>
           <p class="c-chapter__text">Not a budget yet. Just the things that matter: a place to own someday, maybe a family, retiring while it's still fun.</p>
           <p class="c-goals">Buy a home in 2 years · Maybe kids · Retire around 65</p>
         </article>
         <article class="c-chapter">
-          <p class="c-chapter__num">Chapter III</p>
+          <p class="c-chapter__num">III</p>
           <h3>See the paths side by side.</h3>
-          <p class="c-chapter__text">Keep renting, or buy? Workbench forecasts every path side by side, at different levels of market risk: what each does to day-to-day spending, savings and retirement. Nobody tells Sam which is right.</p>
-          <table class="c-table">
-            <thead><tr><th scope="col"><span class="visually-hidden">In today's dollars</span></th><th scope="col">Rent</th><th scope="col">Suburbs</th><th scope="col">City</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Home price</th><td>—</td><td>$425k</td><td>$600k</td></tr>
-              <tr><th scope="row">Monthly housing</th><td>$1,850</td><td>$3,410</td><td>$4,810</td></tr>
-            </tbody>
-          </table>
-          <p class="c-fine">Buying in two years with 10% down and a 6.25% mortgage. Housing includes property tax, insurance and upkeep.</p>
+          <p class="c-chapter__text">Keep renting, or buy? Workbench forecasts every path side by side, at different levels of market risk: what each does to day-to-day spending, savings and retirement. Nobody tells Bob which is right.</p>
+          {{ paths_table('c-table', 'c-fine') }}
         </article>
         <article class="c-chapter">
-          <p class="c-chapter__num">Chapter IV</p>
+          <p class="c-chapter__num">IV</p>
           <h3>Make the call, then live on the plan.</h3>
-          <p class="c-chapter__text">Sam picks a path, and it becomes the monthly budget. Day to day, Workbench tracks spending against it. When life changes, Sam checks in and the plan adjusts.</p>
-          <p class="c-figure">$1,700 <span>a month saved, tracked against the plan</span></p>
+          <p class="c-chapter__text">Bob picks a path, and it becomes the monthly budget. Day to day, Workbench tracks spending against it. When life changes, Bob checks in and the plan adjusts.</p>
+          <p class="c-figure">$1,920 <span>left to spend this month</span></p>
+          <p class="c-fine">After rent, bills and $1,700 into savings. Workbench counts it down as Bob spends.</p>
         </article>
       </section>
 
       <section class="c-center" aria-label="Why it works">
-        <p class="c-diamonds" aria-hidden="true">◆ ◆ ◆</p>
+        <p class="c-diamonds" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span></p>
         <h2>All in one place, so you always know what you’re trading.</h2>
         <p>When your everyday spending and your biggest plans live together, every choice shows you what it costs somewhere else. Spend freely when it fits, cut back when it matters, and always know which is which.</p>
         <p class="c-center__aside">It all runs on your own computer. Your data is never sold, and never used to train AI.</p>
@@ -117,7 +112,7 @@
       <section class="c-offer" id="pricing" aria-labelledby="offerTitle">
         <div class="c-offer__inner" id="download">
           <div class="c-offer__copy">
-            <h2 id="offerTitle">Try Sam's profile <em>for free.</em></h2>
+            <h2 id="offerTitle">Try Bob's profile <em>for free.</em></h2>
             <p>{% include "_offer.html" %}</p>
           </div>
           {% include "_download_buttons.html" %}
@@ -125,7 +120,7 @@
       </section>
 
       <section class="c-center c-center--narrow" aria-label="Our view">
-        <p class="c-diamonds" aria-hidden="true">◆ ◆ ◆</p>
+        <p class="c-diamonds" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span></p>
         <h2>A plan isn't <em>a rulebook.</em></h2>
         <p>You don't budget so you can live by a spreadsheet. You budget so the future stops nagging at you. When you've thought ahead about the big things, you can stop worrying about them and enjoy what's in front of you.</p>
       </section>

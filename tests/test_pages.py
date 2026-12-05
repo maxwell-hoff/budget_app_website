@@ -70,12 +70,16 @@ LAUNCH_COPY = [
 ]
 LANDING_PAGES = ['/', '/editorial']
 SHARED_LANDING_COPY = [
-    b"Try Sam's profile <em>for free.</em>",
-    b'Sam rents for $1,850 a month and wonders whether to buy.',
+    b"Try Bob's profile <em>for free.</em>",
+    b'Bob rents for $1,850 a month and wonders whether to buy.',
     b'id="wb-ctrls"',
     b'href="/download/mac-arm"',
     b'href="/download/windows"',
     b'href="/download/mac-x64"',
+    # Chapter III: how each path's monthly spending money is worked out.
+    '<tr><th scope="row">Left to spend</th><td>$1,920</td><td>$360</td><td class="is-negative">−$1,040</td></tr>'.encode(),
+    # Chapter IV: this month's spending money, matching the Rent path.
+    b'$1,920',
 ]
 
 

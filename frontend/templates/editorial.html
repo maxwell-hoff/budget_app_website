@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% from "_paths_table.html" import paths_table %}
 {#- The editorial landing page at /editorial: an alternate design of index.html (the main
     landing page), kept for comparing conversion. Same story, numbers and offer as
-    index.html (see the note there about Sam's numbers). It isn't indexed and points search
+    index.html (see the note there about Bob's numbers). It isn't indexed and points search
     engines at / as the canonical page; base.html keeps its nav and Download links on this
     page. analytics.py counts its views, and `flask site-stats` splits visitors and
     downloads by landing page. -#}
@@ -40,8 +41,8 @@
         <div class="story__head">
           <p class="eyebrow eyebrow--rust">A sample profile</p>
           <div class="story__intro">
-            <h2 class="display" id="storyTitle">Sam rents for $1,850 a month and wonders whether to buy.</h2>
-            <p>Here's how Sam works through it. Sam is the sample profile that comes with the app, so you can open the same numbers in the free demo and click around yourself.</p>
+            <h2 class="display" id="storyTitle">Bob rents for $1,850 a month and wonders whether to buy.</h2>
+            <p>Here's how Bob works through it. Bob is the sample profile that comes with the app, so you can open the same numbers in the free demo and click around yourself.</p>
           </div>
         </div>
 
@@ -50,7 +51,7 @@
             <span class="chapter__num" aria-hidden="true">01</span>
             <div class="chapter__text">
               <h3 class="display">Start with what you have.</h3>
-              <p>Sam connects accounts and answers about 10 minutes of questions. Shared bills get split, paybacks from friends get matched, and everything lands in one place.</p>
+              <p>Bob connects accounts and answers about 10 minutes of questions. Shared bills get split, paybacks from friends get matched, and everything lands in one place.</p>
             </div>
             <dl class="ledger chapter__proof">
               <div><dt>Checking</dt><dd>$7,200</dd></div>
@@ -77,18 +78,10 @@
             <span class="chapter__num" aria-hidden="true">03</span>
             <div class="chapter__text">
               <h3 class="display">See the paths side by side.</h3>
-              <p>Keep renting, or buy? Workbench forecasts every path side by side, at different levels of market risk: what each does to day-to-day spending, savings and retirement. Nobody tells Sam which is right.</p>
+              <p>Keep renting, or buy? Workbench forecasts every path side by side, at different levels of market risk: what each does to day-to-day spending, savings and retirement. Nobody tells Bob which is right.</p>
             </div>
             <div class="chapter__proof">
-              <table class="paths">
-                <thead><tr><th scope="col"><span class="visually-hidden">In today's dollars</span></th><th scope="col">Rent</th><th scope="col">Suburbs</th><th scope="col">City</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Home price</th><td>—</td><td>$425k</td><td>$600k</td></tr>
-                  <tr><th scope="row">Cash to buy</th><td>—</td><td>$55k</td><td>$78k</td></tr>
-                  <tr><th scope="row">Monthly housing</th><td>$1,850</td><td>$3,410</td><td>$4,810</td></tr>
-                </tbody>
-              </table>
-              <p class="fineprint">Buying in two years with 10% down and a 6.25% mortgage. Housing includes property tax, insurance and upkeep.</p>
+              {{ paths_table('paths', 'fineprint') }}
             </div>
           </article>
 
@@ -96,12 +89,12 @@
             <span class="chapter__num" aria-hidden="true">04</span>
             <div class="chapter__text">
               <h3 class="display">Make the call, then live on the plan.</h3>
-              <p>Sam picks a path, and it becomes the monthly budget. Day to day, Workbench tracks spending against it. When life changes, Sam checks in and the plan adjusts.</p>
+              <p>Bob picks a path, and it becomes the monthly budget. Day to day, Workbench tracks spending against it. When life changes, Bob checks in and the plan adjusts.</p>
             </div>
             <div class="chapter__proof">
-              <p class="figure__label">Sam's monthly savings</p>
-              <p class="figure__value">$1,700<span> a month</span></p>
-              <p class="figure__note">Tracked against the plan every month, so Sam knows whether the home is still on schedule.</p>
+              <p class="figure__label">Bob's budget this month</p>
+              <p class="figure__value">$1,920<span> left to spend</span></p>
+              <p class="figure__note">After rent, bills and $1,700 into savings. Workbench counts it down as Bob spends.</p>
             </div>
           </article>
         </div>
@@ -115,7 +108,7 @@
       <section class="offer" id="pricing" aria-labelledby="offerTitle">
         <div class="wrap offer__inner" id="download">
           <div class="offer__copy">
-            <h2 class="display" id="offerTitle">Try Sam's profile <em>for free.</em></h2>
+            <h2 class="display" id="offerTitle">Try Bob's profile <em>for free.</em></h2>
             <p>{% include "_offer.html" %}</p>
           </div>
           {% include "_download_buttons.html" %}
