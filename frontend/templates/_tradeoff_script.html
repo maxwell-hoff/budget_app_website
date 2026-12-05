@@ -50,6 +50,34 @@
   function stop(o) { clearInterval(timer); o.touched = true; for (var k in o) st[k] = o[k]; render(); }
   $('wb-risk').addEventListener('input', function (e) { stop({ risk: Number(e.target.value) }); });
 
+  /* Tap or drag anywhere on the chart to set the risk. Horizontal drags are ours; the
+     chart's touch-action: pan-y leaves vertical swipes to scroll the page. */
+  var chart = document.querySelector('.wb-widget__chart');
+  var svg = chart.querySelector('svg');
+  var dragging = null;
+  function riskAt(e) {
+    var r = svg.getBoundingClientRect();
+    var x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+    return Math.round(x * 100);
+  }
+  chart.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    dragging = e.pointerId;
+    try { chart.setPointerCapture(e.pointerId); } catch (err) {}
+    stop({ risk: riskAt(e) });
+  });
+  chart.addEventListener('pointermove', function (e) {
+    if (dragging !== e.pointerId) return;
+    st.risk = riskAt(e);
+    render();
+  });
+  function endDrag(e) {
+    if (dragging !== e.pointerId) return;
+    dragging = null;
+  }
+  chart.addEventListener('pointerup', endDrag);
+  chart.addEventListener('pointercancel', endDrag);
+
   function render() {
     defs.forEach(function (d) {
       d[2].forEach(function (v) {

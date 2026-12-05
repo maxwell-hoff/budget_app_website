@@ -98,6 +98,11 @@
 .wb-widget__chart {
   position: relative;
   border-radius: 6px;
+  cursor: pointer;
+  /* Vertical swipes still scroll the page; horizontal drags move the risk. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .wb-widget__chart svg {
   display: block;
@@ -107,6 +112,8 @@
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
+/* Keyboard and screen readers use this hidden slider; pointers and touch go to the chart
+   (tradeoff script), since a hidden range only drags when a touch starts on its thumb. */
 .wb-widget__range {
   position: absolute;
   inset: 0;
@@ -114,8 +121,7 @@
   height: 100%;
   margin: 0;
   opacity: 0;
-  cursor: pointer;
-  touch-action: pan-y;
+  pointer-events: none;
 }
 .wb-widget__axis {
   margin-top: 6px;

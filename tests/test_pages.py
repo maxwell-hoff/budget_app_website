@@ -70,8 +70,8 @@ LAUNCH_COPY = [
 ]
 LANDING_PAGES = ['/', '/editorial']
 SHARED_LANDING_COPY = [
-    b"Try Sam's profile <em>for free.</em>",
-    b'Sam rents for $1,850 a month and wonders whether to buy.',
+    b"Try Bob's profile <em>for free.</em>",
+    b'Bob rents for $1,850 a month and wonders whether to buy.',
     b'id="wb-ctrls"',
     b'href="/download/mac-arm"',
     b'href="/download/windows"',
