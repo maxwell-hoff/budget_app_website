@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_paths_table.html" import paths_table %}
 {#- The editorial landing page at /editorial: an alternate design of index.html (the main
     landing page), kept for comparing conversion. Same story, numbers and offer as
     index.html (see the note there about Bob's numbers). It isn't indexed and points search
@@ -80,15 +81,7 @@
               <p>Keep renting, or buy? Workbench forecasts every path side by side, at different levels of market risk: what each does to day-to-day spending, savings and retirement. Nobody tells Bob which is right.</p>
             </div>
             <div class="chapter__proof">
-              <table class="paths">
-                <thead><tr><th scope="col"><span class="visually-hidden">In today's dollars</span></th><th scope="col">Rent</th><th scope="col">Suburbs</th><th scope="col">City</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">Home price</th><td>—</td><td>$425k</td><td>$600k</td></tr>
-                  <tr><th scope="row">Cash to buy</th><td>—</td><td>$55k</td><td>$78k</td></tr>
-                  <tr><th scope="row">Monthly housing</th><td>$1,850</td><td>$3,410</td><td>$4,810</td></tr>
-                </tbody>
-              </table>
-              <p class="fineprint">Buying in two years with 10% down and a 6.25% mortgage. Housing includes property tax, insurance and upkeep.</p>
+              {{ paths_table('paths', 'fineprint') }}
             </div>
           </article>
 
@@ -99,9 +92,9 @@
               <p>Bob picks a path, and it becomes the monthly budget. Day to day, Workbench tracks spending against it. When life changes, Bob checks in and the plan adjusts.</p>
             </div>
             <div class="chapter__proof">
-              <p class="figure__label">Bob's monthly savings</p>
-              <p class="figure__value">$1,700<span> a month</span></p>
-              <p class="figure__note">Tracked against the plan every month, so Bob knows whether the home is still on schedule.</p>
+              <p class="figure__label">Bob's budget this month</p>
+              <p class="figure__value">$1,920<span> left to spend</span></p>
+              <p class="figure__note">After rent, bills and $1,700 into savings. Workbench counts it down as Bob spends.</p>
             </div>
           </article>
         </div>

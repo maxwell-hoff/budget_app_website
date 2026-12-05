@@ -1,0 +1,22 @@
+{#- Chapter III on both landing pages: what each housing path leaves Bob to spend each
+    month, and how it gets there. From the Sample profile (../budget_app): take-home
+    $2,723.08 biweekly = $5,900/month; other bills = student loan $247.50 + insurance
+    $118.40 + utilities ~$62 = $430; savings $1,700; housing as in backend/sample_scenarios.py
+    (bought in 2 years, 10% down, 6.25% for 30 years, plus 2.5% of the price a year for
+    tax, insurance and upkeep). Left to spend = take-home − housing − bills − savings. -#}
+{% macro paths_table(table_class, note_class) %}
+<table class="{{ table_class }}">
+  <caption class="visually-hidden">What each path leaves Bob to spend each month, in today's dollars</caption>
+  <thead><tr><th scope="col"><span class="visually-hidden">Each month</span></th><th scope="col">Rent</th><th scope="col">Buy in the suburbs</th><th scope="col">Buy in the city</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Take-home pay</th><td>$5,900</td><td>$5,900</td><td>$5,900</td></tr>
+    <tr><th scope="row">Housing</th><td>−$1,850</td><td>−$3,410</td><td>−$4,810</td></tr>
+    <tr><th scope="row">Other bills</th><td>−$430</td><td>−$430</td><td>−$430</td></tr>
+    <tr><th scope="row">Savings</th><td>−$1,700</td><td>−$1,700</td><td>−$1,700</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><th scope="row">Left to spend</th><td>$1,920</td><td>$360</td><td class="is-negative">−$1,040</td></tr>
+  </tfoot>
+</table>
+<p class="{{ note_class }}">Same paycheck, same savings. In the city, Bob would have to save less, earn more, or look at a cheaper place. Homes are $425k in the suburbs and $600k in the city, bought in two years with 10% down and a 6.25% mortgage; housing includes property tax, insurance and upkeep. Other bills are a student loan, insurance and utilities.</p>
+{% endmacro %}

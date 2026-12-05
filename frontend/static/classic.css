@@ -360,11 +360,19 @@ a:hover {
 .c-table tbody tr {
   border-top: 1px solid var(--line);
 }
-.c-table tbody tr:last-child {
-  border-bottom: 1px solid var(--line);
-}
+
 .c-table tbody th {
   font-weight: 400;
+}
+.c-table tfoot th,
+.c-table tfoot td {
+  padding-top: 10px;
+  font-weight: 600;
+  border-top: 2px solid var(--ink);
+}
+.c-table .is-negative,
+.paths .is-negative {
+  color: #A3341C;
 }
 .c-fine {
   margin: 10px 0 0;
@@ -572,4 +580,11 @@ a:hover {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Amounts and row labels stay on one line (a wrapped "−" reads as a stray dash). */
+.c-table td,
+.c-table tbody th,
+.c-table tfoot th {
+  white-space: nowrap;
 }

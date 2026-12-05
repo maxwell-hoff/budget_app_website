@@ -523,6 +523,14 @@ video {
 .paths tbody th {
   font-weight: 400;
 }
+.paths tfoot th,
+.paths tfoot td {
+  font-weight: 700;
+  border-top: 2px solid var(--ink);
+}
+.paths .is-negative {
+  color: var(--bad);
+}
 .fineprint {
   margin: 12px 0 0;
   font-size: 13px;
@@ -871,4 +879,11 @@ video {
 
 .closing p.closing__cta {
   margin-top: 28px;
+}
+
+/* Amounts and row labels stay on one line (a wrapped "−" reads as a stray dash). */
+.paths td,
+.paths tbody th,
+.paths tfoot th {
+  white-space: nowrap;
 }
