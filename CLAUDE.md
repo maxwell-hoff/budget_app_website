@@ -41,7 +41,7 @@ render.yaml → Render service definition (gunicorn serve:app, 120 s worker time
 requirements.in, requirements-dev.in → direct dependencies; requirements.txt / requirements-dev.txt are pinned by pip-compile (see below)
 .github/workflows/ci.yml → pytest and pip-audit on pull requests and pushes to main; .github/dependabot.yml → weekly pip and GitHub Actions updates
 docs/paid_plaid/ → Cross-repo plan for the paid app (whole-app subscription); GO_LIVE.md is the step 18 dashboard checklist
-docs/security/ → written security policies (information security, access control, vulnerability management, incident response, data retention, vendors) and the Plaid questionnaire answers; keep them true when the code changes (e.g. what the server stores, MFA, logging)
+docs/security/ → written security policies (information security, access control, vulnerability management, incident response, data retention, vendors) and the Plaid questionnaire answers; keep them true when the code changes (e.g. what the server stores, MFA, logging). `web_app_data.md` is the web app's data plan; its "Changes at launch" section is applied to the others when the web app launches, not before
 ```
 
 ## Running the App
@@ -88,6 +88,12 @@ name). Before working on it, read:
 Rules: do one step per session, keep new account/billing features behind
 `ACCOUNTS_ENABLED`, update `API_CONTRACT.md` with any endpoint change, and update
 `PLAN.md` (status, PR link, handoff notes) before finishing.
+
+Next project: the **web app** (`../budget_app/docs/web_app/PLAN.md`). The app runs on
+our server at `app.workbenchbudgeting.com` with each user's data stored there; the
+desktop app becomes an internal reference and its downloads go away at launch. Its
+website steps (privacy and security docs, the "Open the web app" link behind
+`WEB_APP_ENABLED`, deleting a user's workspace with their account) follow that plan.
 
 ## Conventions
 
