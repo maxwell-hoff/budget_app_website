@@ -70,7 +70,7 @@ def test_resumed_download_is_not_counted_twice(app, client):
     assert len(visits(app)) == 1
 
 
-@pytest.mark.parametrize('path', ['/healthz', '/download/linux', '/static/styles.css', '/nope'])
+@pytest.mark.parametrize('path', ['/healthz', '/download/linux', '/static/site.css', '/nope'])
 def test_other_requests_are_not_recorded(app, client, path):
     client.get(path, headers=BROWSER).close()
     assert visits(app) == []
@@ -118,6 +118,11 @@ def section(output, title):
     return output.split(title, 1)[1].split('\n\n', 1)[0]
 
 
+def daily_row(date, *counts):
+    """A by-day row: total/human/bot/unverified views, then total/human/bot/unverified downloads."""
+    return f'{date:<12}' + ''.join(f'{c:>{w}}' for c, w in zip(counts, (13, 13, 11, 18, 10, 10, 8, 15)))
+
+
 def test_engagement_is_recorded(app, client):
     assert engage(client, '203.0.113.7', '/about').status_code == 204
     [visit] = visits(app)
@@ -131,7 +136,7 @@ def test_engagement_ignores_unknown_pages_and_junk(app, client, body):
 
 
 def test_pages_include_the_engagement_script(client):
-    for path in ('/', '/about', '/privacy'):
+    for path in ('/', '/editorial', '/about', '/privacy'):
         page = client.get(path, headers=BROWSER).get_data(as_text=True)
         assert '/visit/engaged' in page and 'isTrusted' in page
 
@@ -187,9 +192,10 @@ def test_site_stats_splits_humans_unverified_and_bots(app, client):
 
     output = site_stats(app)
     today = utcnow().date().isoformat()
-    daily = section(output, 'Visitors and downloads by day:')
-    # 1 human, 1 unverified, 2 bots; 2 human views; downloads 1 human, 1 unverified, 1 bot.
-    assert f'{today:<12}{1:>7}{1:>11}{2:>6}{2:>12}{1:>10}{1:>11}{1:>8}' in daily
+    daily = section(output, 'Page views and downloads by day:')
+    # Views: 2 human, 1 bot (the crawler), 1 unverified. Downloads: 1 of each.
+    assert daily_row(today, 4, 2, 1, 1, 3, 1, 1, 1) in daily
+    assert daily_row('Total', 4, 2, 1, 1, 3, 1, 1, 1) in daily
     sources = section(output, 'Visitors by source')
     assert f'{"X/Twitter":<14}{1:>7}{0:>11}{1:>6}{1:>10}' in sources
     assert f'{"Hacker News":<14}{0:>7}{1:>11}{0:>6}{0:>10}' in sources
@@ -208,7 +214,7 @@ def test_site_stats_notes_when_nothing_has_interacted(app, client):
     client.get('/', headers=BROWSER)
     output = site_stats(app)
     assert 'No interactions recorded yet' in output
-    assert f'{utcnow().date().isoformat():<12}{0:>7}{1:>11}' in output
+    assert daily_row(utcnow().date().isoformat(), 1, 0, 0, 1, 0, 0, 0, 0) in output
 
 
 def test_site_stats_reclassifies_old_rows_with_current_bot_patterns(app):
@@ -217,7 +223,7 @@ def test_site_stats_reclassifies_old_rows_with_current_bot_patterns(app):
                                  user_agent='WhatsApp/2.23.20.0'))
         db.session.commit()
     output = site_stats(app)
-    assert f'{utcnow().date().isoformat():<12}{0:>7}{0:>11}{1:>6}' in output
+    assert daily_row(utcnow().date().isoformat(), 1, 0, 1, 0, 0, 0, 0, 0) in output
 
 
 def test_site_stats_lists_visitors_and_downloads(app, client):
@@ -244,3 +250,29 @@ def test_site_stats_lists_visitors_and_downloads(app, client):
     assert '    0  unverified  -' in crawled
     assert '    0  bot         -' in script and script.endswith('python-requests/2.32')
     assert '203.0.113' not in output and '198.51.100' not in output
+
+
+def test_site_stats_compares_landing_pages(app, client):
+    def visit(ip, path, download=False, interact=True):
+        client.get(path, headers=BROWSER, environ_base={'REMOTE_ADDR': ip})
+        if interact:
+            engage(client, ip, path)
+        if download:
+            client.get('/download/mac-arm', headers=BROWSER, environ_base={'REMOTE_ADDR': ip}).close()
+
+    visit('203.0.113.1', '/', download=True)
+    visit('203.0.113.2', '/')
+    visit('203.0.113.3', '/editorial', download=True)
+    visit('203.0.113.4', '/editorial', interact=False, download=True)  # unverified: not counted
+    # The landing page is the first page of the day, even if the visitor moves on to the other.
+    visit('203.0.113.5', '/editorial')
+    client.get('/', headers=BROWSER, environ_base={'REMOTE_ADDR': '203.0.113.5'})
+
+    table = section(site_stats(app), 'Human visitors by landing page')
+    assert f'{"/":<12}{2:>7}{1:>11}{"50.0%":>7}{1:>10}' in table
+    assert f'{"/editorial":<12}{2:>7}{1:>11}{"50.0%":>7}{1:>10}' in table
+
+
+def test_site_stats_skips_landing_table_without_humans(app, client):
+    client.get('/editorial', headers=BROWSER)
+    assert 'by landing page' not in site_stats(app)

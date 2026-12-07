@@ -1,60 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}{% endblock %} · Workbench Budgeting</title>
+{% extends "base.html" %}
+{#- Privacy, terms and refunds. Each page fills title, description, heading and content;
+    serve.render_legal passes legal_contact_email and legal_updated. -#}
+{% block title %}{{ self.heading() }} · Workbench Budgeting{% endblock %}
+{% block meta %}
     <meta name="description" content="{% block description %}{% endblock %}" />
+{%- endblock %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
-  </head>
-  <body>
-    <nav class="nav">
-      <div class="wrap nav__inner">
-        <a class="nav__brand" href="/" aria-label="Workbench Budgeting home">
-          {% include "_logo_mark.html" %}
-          Workbench&nbsp;Budgeting
-        </a>
-        <span class="nav__spacer"></span>
-        <button
-          class="nav__toggle"
-          id="navToggle"
-          type="button"
-          aria-label="Open menu"
-          aria-controls="navLinks"
-          aria-expanded="false"
-        >
-          <span class="nav__toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-        </button>
-        <div class="nav__links" id="navLinks">
-          <a href="/#how-it-works">How it works</a>
-          <a href="/#outcomes">Outcomes</a>
-          <a href="/#pricing">Pricing</a>
-          <a href="/about">About</a>{% if config.ACCOUNTS_ENABLED and current_user.is_authenticated %}
-          <a href="/account">Account</a>{% endif %}
-          <a href="/#download" class="btn btn--primary btn--sm nav__cta">Download</a>
-        </div>
-      </div>
-    </nav>
+{% block hero %}
+      <section class="wrap page-hero" aria-label="Legal">
+        <p class="eyebrow">Legal</p>
+        <h1 class="page-hero__title">{% block heading %}{% endblock %}</h1>
+        <p class="page-hero__meta legal__updated">Last updated {{ legal_updated }}</p>
+      </section>
+{% endblock %}
 
-    <header class="about-hero">
-      <div class="wrap">
-        <span class="kicker">Legal</span>
-        <h1 class="about-hero__title">{% block heading %}{% endblock %}</h1>
-        <p class="legal__updated">Last updated {{ legal_updated }}</p>
-      </div>
-    </header>
-
-    <main class="section legal">
-      <div class="wrap">
-        <article class="legal__body">
-          {% block content %}{% endblock %}
+{% block content %}
+      <div class="wrap page-body">
+        <article class="prose legal__body">
+          {% block legal_content %}{% endblock %}
           <h2>Contact</h2>
           <p>
             Questions about this page? Email
@@ -63,51 +26,4 @@
           </p>
         </article>
       </div>
-    </main>
-
-    <footer class="footer">
-      <div class="wrap footer__inner">
-        <span class="footer__brand">
-          {% include "_logo_mark.html" %}
-          Workbench Budgeting
-        </span>
-        <div class="footer__end">
-          {% include "_legal_links.html" %}
-          <span>&copy; <span id="year"></span> Garden Studio. All rights reserved.</span>
-        </div>
-      </div>
-    </footer>
-
-    <script nonce="{{ csp_nonce() }}">
-      document.getElementById("year").textContent = new Date().getFullYear();
-
-      (function () {
-        const nav = document.querySelector(".nav");
-        const toggle = document.getElementById("navToggle");
-        const links = document.getElementById("navLinks");
-        if (!nav || !toggle || !links) return;
-
-        const setOpen = (open) => {
-          nav.classList.toggle("is-open", open);
-          toggle.setAttribute("aria-expanded", open ? "true" : "false");
-          toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-        };
-
-        toggle.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setOpen(!nav.classList.contains("is-open"));
-        });
-        links.addEventListener("click", (e) => {
-          if (e.target.closest("a")) setOpen(false);
-        });
-        document.addEventListener("click", (e) => {
-          if (nav.classList.contains("is-open") && !nav.contains(e.target)) setOpen(false);
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") setOpen(false);
-        });
-      })();
-    </script>
-    {% include "_engagement.html" %}
-  </body>
-</html>
+{% endblock %}

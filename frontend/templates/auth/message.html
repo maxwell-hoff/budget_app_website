@@ -1,7 +1,6 @@
 {% extends "auth/base.html" %}
-{% block title %}{{ title }}{% endblock %}
-{% block card_name %}account{% endblock %}
-{% block content %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block card_content %}
   <h1 class="auth-card__title">{{ heading }}</h1>
   <p class="auth-card__text">{{ text }}</p>
   {% if link %}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+{#- Shared layout for every page except the main landing page (index.html): the
+    sun-yellow top band with the nav (pages fill it with `hero`), the main content, and
+    the footer. Marketing pages count engagement for analytics.py; account pages turn
+    that off by emptying the `engagement` block. -#}
+{#- On the editorial landing page the brand, nav and Download links stay on that page. -#}
+{%- set landing = url_for('editorial') if request.endpoint == 'editorial' else url_for('index') %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}{% endblock %}</title>
+    {%- block meta %}{% endblock %}
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}" />
+    <meta name="theme-color" content="#F4B537" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}" />
+    {%- block head %}{% endblock %}
+  </head>
+  <body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="top">
+      <header class="wrap site-nav" id="siteNav">
+        <a class="brand" href="{{ landing }}" aria-label="Workbench Budgeting home">
+          {% include "_logo_mark.html" %}<span class="brand__name">Workbench Budgeting</span>
+        </a>
+        <div class="site-nav__end">
+          <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-expanded="false">Menu</button>
+          <nav class="nav-links" id="navLinks" aria-label="Main">
+            <a href="{{ landing }}#story">How it works</a>
+            <a href="{{ landing }}#pricing">Pricing</a>
+            <a href="{{ url_for('about') }}"{% if request.endpoint == 'about' %} aria-current="page"{% endif %}>About</a>
+            {%- if config.ACCOUNTS_ENABLED %}{% if current_user.is_authenticated %}
+            <a href="{{ url_for('account.account') }}"{% if request.endpoint == 'account.account' %} aria-current="page"{% endif %}>Account</a>
+            {%- else %}
+            <a href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Log in</a>
+            {%- endif %}{% endif %}
+          </nav>
+          <a class="btn btn--dark" href="{{ landing }}#download">Download</a>
+        </div>
+      </header>
+      {% block hero %}{% endblock %}
+    </div>
+
+    <main id="main">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <div class="site-footer__about">
+          <span class="brand brand--small">{% include "_logo_mark.html" %}<span class="brand__name">Workbench Budgeting</span></span>
+          <p>Workbench started as a spreadsheet built on a Mint export ten years ago, and it's still made by one person.</p>
+        </div>
+        <div class="site-footer__links">
+          <a href="{{ url_for('about') }}">About</a>
+          <a href="https://x.com/GardenStudio__" target="_blank" rel="noopener noreferrer">@GardenStudio__</a>
+          {% include "_legal_links.html" %}
+        </div>
+        <p class="site-footer__copy">&copy; <span id="year">2026</span> Garden Studio Software</p>
+      </div>
+    </footer>
+
+    <script nonce="{{ csp_nonce() }}">
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      /* Narrow screens: the nav links fold into a Menu button. */
+      (function () {
+        var nav = document.getElementById("siteNav");
+        var toggle = document.getElementById("navToggle");
+        if (!nav || !toggle) return;
+        function setOpen(open) {
+          nav.classList.toggle("is-open", open);
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          toggle.textContent = open ? "Close" : "Menu";
+        }
+        toggle.addEventListener("click", function (e) {
+          e.stopPropagation();
+          setOpen(!nav.classList.contains("is-open"));
+        });
+        document.addEventListener("click", function (e) {
+          if (nav.classList.contains("is-open") && (!nav.contains(e.target) || e.target.closest("#navLinks a"))) setOpen(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") setOpen(false);
+        });
+      })();
+    </script>
+    {%- block scripts %}{% endblock %}
+    {% block engagement %}{% include "_engagement.html" %}{% endblock %}
+  </body>
+</html>
