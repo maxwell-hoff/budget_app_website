@@ -20,7 +20,7 @@ users. The same Flask app as the desktop runs on our server at
 
 ## What the web app stores
 
-One folder per user on a Render persistent disk (`$WEB_DATA_ROOT/<user_id>/`):
+One folder per user on a Render persistent disk (`$WEB_DATA_ROOT/users/<user_id>/`):
 
 | File | Holds |
 | --- | --- |
@@ -35,6 +35,10 @@ Also on the server:
 - **Uploaded statement files:** written to a temporary file only while they're parsed,
   then deleted (step 5 makes sure of this). The transactions they contain are kept in
   `database.db`.
+- **Guests trying the demo without an account** (step 8): a temporary copy of the demo
+  data in `$WEB_DATA_ROOT/guests/<random id>/`, tied to a browser cookie. Guests can't
+  upload statements, import, or connect banks, so it holds no one's real data. Deleted
+  after 24 hours without a visit, at sign-out, or when the guest signs in. Not backed up.
 - **Not stored:** bank usernames and passwords (only in Plaid Link) and card details (only
   on Stripe's pages), as today.
 
@@ -78,8 +82,8 @@ The off-site job (built in step 9):
 2. Encrypt it on the server with public-key encryption (for example `age`). The server
    holds only the public key. The private key is kept only in the password manager, so
    neither a break-in on Render nor the backup provider can read old backups.
-3. Upload it to a second provider in the US (chosen in step 9, for example Cloudflare R2
-   or Backblaze B2) with a 30-day lifecycle rule. The upload credentials can write but
+3. Upload it to a second provider in the US (Backblaze B2, chosen 2026-12-06, through its
+   S3 API) with a 30-day lifecycle rule. The upload credentials can write but
    not delete or list (or the narrowest the provider allows).
 4. Log only counts and sizes, never file contents or names that reveal anything beyond
    the user ID.

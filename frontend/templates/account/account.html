@@ -80,7 +80,7 @@
           {%- elif state == 'past_due' %}The app is paused until your payment method is updated.
           {%- elif state == 'canceled' %}The app stays on until {{ until_text }}.
           {%- elif state == 'paused' %}The app is paused. Use Manage subscription to fix your payment.
-          {%- elif config.STRIPE_ENABLED %}Use the desktop app with your own budgets, including bank syncing through Plaid. The Sample profile is always free.
+          {%- elif config.STRIPE_ENABLED %}Use the desktop app with your own budgets, including bank syncing through Plaid. The Demo profile is always free.
           {%- else %}Subscriptions are coming soon.
           {%- endif -%}
         </span>

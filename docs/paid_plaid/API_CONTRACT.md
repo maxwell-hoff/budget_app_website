@@ -56,7 +56,9 @@ sequenceDiagram
 2. App opens the browser to (all values URL-encoded):
    `GET /app-login?redirect_uri=http://127.0.0.1:5002/auth/callback&code_challenge=<c>&code_challenge_method=S256&state=<s>&device_name=<name>`
    - `redirect_uri`: exactly `http://127.0.0.1:<port>/auth/callback` or
-     `http://localhost:<port>/auth/callback` (explicit port, no query or fragment).
+     `http://localhost:<port>/auth/callback` (explicit port, no query or fragment), or
+     the web app's callback: one of the exact https URLs in `WEB_APP_CALLBACK_URLS`
+     (e.g. `https://app.workbenchbudgeting.com/auth/callback`; none when unset).
    - `code_challenge`: 43 characters (unpadded base64url SHA-256). `code_challenge_method`
      must be `S256`.
    - `state`: required, up to 256 characters. Returned unchanged.

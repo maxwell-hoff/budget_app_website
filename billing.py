@@ -117,7 +117,7 @@ def past_due_grace_end(subscription):
 
 def has_paid_access(user, now=None):
     """The only place that decides whether a user has paid access: the whole desktop app
-    (beyond the free Sample profile), bank syncing included."""
+    (beyond the free Demo profile), bank syncing included."""
     sub = user.subscription if user is not None else None
     if sub is None or not sub.status:
         return False

@@ -60,6 +60,34 @@ def trial_days():
     return int(value) if value.isdigit() else value
 
 
+def web_app_callback_urls():
+    """WEB_APP_CALLBACK_URLS: the web app's sign-in callbacks /app-login also accepts.
+
+    Comma-separated exact URLs, e.g. https://app.workbenchbudgeting.com/auth/callback.
+    Only https URLs ending in /auth/callback with nothing after it count; anything
+    else is ignored, so a typo can't open sign-in to another site's page.
+    """
+    from urllib.parse import urlsplit
+
+    urls = []
+    for raw in os.environ.get('WEB_APP_CALLBACK_URLS', '').split(','):
+        url = raw.strip()
+        try:
+            parts = urlsplit(url)
+        except ValueError:
+            continue
+        if (
+            parts.scheme == 'https'
+            and parts.hostname
+            and parts.netloc == parts.hostname
+            and parts.path == '/auth/callback'
+            and not parts.query
+            and not parts.fragment
+        ):
+            urls.append(url)
+    return tuple(urls)
+
+
 def load_config(instance_path):
     on_render = env_flag('RENDER')
     resend_api_key = os.environ.get('RESEND_API_KEY', '').strip()
@@ -82,6 +110,7 @@ def load_config(instance_path):
         'SQLALCHEMY_DATABASE_URI': database_url(instance_path),
         'SQLALCHEMY_ENGINE_OPTIONS': {'pool_pre_ping': True},
         'ACCOUNTS_ENABLED': env_flag('ACCOUNTS_ENABLED'),
+        'WEB_APP_CALLBACK_URLS': web_app_callback_urls(),
         'SESSION_COOKIE_SECURE': env_flag('SESSION_COOKIE_SECURE', default=on_render),
         'SESSION_COOKIE_SAMESITE': 'Lax',
         'REMEMBER_COOKIE_SECURE': env_flag('SESSION_COOKIE_SECURE', default=on_render),

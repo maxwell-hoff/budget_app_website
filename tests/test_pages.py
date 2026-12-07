@@ -44,7 +44,7 @@ PRE_LAUNCH_COPY = [
 LAUNCH_COPY = [
     b'Plan from your real spending, privately.',
     b'One subscription for the whole app. Bank syncing included.',
-    b'Sample profile',
+    b'Demo profile',
     b'first week free',
     b'automatic bank account syncing included',
     b'opens again when you resubscribe',
@@ -85,7 +85,7 @@ def footer(html):
 @pytest.mark.parametrize('path, heading, phrases', [
     ('/privacy', b'Privacy Policy', [b'plaid.com/legal/#end-user-privacy-policy', b'stored on your own computer',
                                      b'store your accounts or transactions on our servers', b'Limited Use']),
-    ('/terms', b'Terms of Service', [b'$8.99 per month', b'Sample profile', b'one free week',
+    ('/terms', b'Terms of Service', [b'$8.99 per month', b'Demo profile', b'one free week',
                                      b'your card is charged $8.99', b'nothing on your computer is deleted',
                                      b'laws of the State of Illinois']),
     ('/refunds', b'Refund Policy', [b'within 7 days of the charge', b"don't refund partial months"]),
