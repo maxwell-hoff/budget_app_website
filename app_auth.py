@@ -6,7 +6,7 @@ import secrets
 from datetime import timedelta
 from urllib.parse import urlencode, urlsplit
 
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from flask_wtf import FlaskForm
 
@@ -62,18 +62,23 @@ def is_loopback_redirect_uri(uri):
     )
 
 
+def is_allowed_redirect_uri(uri):
+    """The desktop app's loopback callback, or one of the web app's (WEB_APP_CALLBACK_URLS, exact match)."""
+    return is_loopback_redirect_uri(uri) or uri in current_app.config.get('WEB_APP_CALLBACK_URLS', ())
+
+
 def clean_device_name(value):
     name = ' '.join((value or '').split())
     return name[:MAX_DEVICE_NAME_LENGTH] or None
 
 
 def _login_request():
-    """The desktop app's /app-login parameters, or None if any are missing or invalid."""
+    """The app's /app-login parameters, or None if any are missing or invalid."""
     args = request.args
     redirect_uri = args.get('redirect_uri', '')
     state = args.get('state', '')
     challenge = args.get('code_challenge', '')
-    if not is_loopback_redirect_uri(redirect_uri):
+    if not is_allowed_redirect_uri(redirect_uri):
         return None
     if not state or len(state) > MAX_STATE_LENGTH:
         return None

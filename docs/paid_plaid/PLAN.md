@@ -13,6 +13,10 @@ links keep working.
 - API contract (desktop <-> server): [API_CONTRACT.md](API_CONTRACT.md)
 - Prompt for running a step with an agent: [AGENT_PROMPT.md](AGENT_PROMPT.md)
 - Existing token-storage design notes (desktop repo): `../budget_app/docs/plaid_token_storage.md`
+- **Next: the web app** (`../budget_app/docs/web_app/PLAN.md`). The app moves to the
+  browser, hosted on our server, and the desktop app becomes an internal reference
+  rather than a product (Decisions log, 2026-12-05). Step 20 still applies to the
+  desktop code.
 
 **Status legend:** `todo` · `in-progress` · `blocked` · `done`
 
@@ -768,6 +772,8 @@ Newest last. One line each: date — decision — reason.
 - 2026-10-09 — The launch order in practice: tag `v0.2.0` first (the workflow publishes a GitHub release right away, but the app has no update check, so nobody is pointed at it), then set `ACCOUNTS_ENABLED=true`, then merge the installers PR built from that release. Users only get 0.2.0 from the website, so they never reach sign-up pages that 404, which is what the planned order protected.
 - 2026-10-09 — On a fresh install the welcome tour waits until the lock screen is gone (it no longer opens on top of it); it starts after "Open the Sample profile" or after subscribing. The setup wizard's privacy and bank steps mention the account and that bank syncing comes with the subscription when cloud is on. Both are cloud-only, so the flag-off desktop page is byte-identical to before.
 - 2026-11-16 — `MAX_ITEMS_PER_USER` raised from 10 to 30 (terms page and API contract updated to match). Supersedes the 2026-10-04 cap of 10.
+- 2026-12-05 — The app becomes a web app at `app.workbenchbudgeting.com`: the existing Flask app runs on our server in a hosted mode, with one SQLite database per user on a persistent disk. Users' transaction data is now stored on the server, which supersedes the 2026-09-30 "passes through the server and is not stored there" decision and the 2026-10-08 questionnaire answer about a local database; the privacy policy, terms, `docs/security/` and the Plaid answers are updated before any user data is stored (web app plan, step 2). Plan: `../budget_app/docs/web_app/PLAN.md`.
+- 2026-12-05 — The desktop app stops being a product: it stays runnable from source as the validated reference the web app is compared against. Its installers come off the website when the web app launches; existing desktop users get a one-time import into the web app, and every user can download their data at any time.
 
 ## Handoff notes
 

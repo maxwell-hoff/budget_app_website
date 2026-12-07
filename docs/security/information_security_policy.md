@@ -49,6 +49,7 @@ for every part of it.
 | [data_retention_and_deletion.md](data_retention_and_deletion.md) | What the server stores, for how long, and how it's deleted |
 | [vendors.md](vendors.md) | Each service provider, what it holds, and why |
 | [plaid_questionnaire.md](plaid_questionnaire.md) | Answers to Plaid's security questionnaire, pointing back here |
+| [web_app_data.md](web_app_data.md) | The coming web app: users' budget data on our server (storage, backups, retention, access, logging) and the edits to the documents above when it launches. A draft until it launches; the documents above describe today. |
 
 ## Secure development
 

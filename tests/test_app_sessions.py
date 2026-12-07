@@ -274,6 +274,49 @@ def test_invalid_requests_show_an_error_and_never_redirect(accounts_app, user_id
         assert db.session.query(AuthCode).count() == 0
 
 
+WEB_CALLBACK = 'https://app.workbenchbudgeting.com/auth/callback'
+
+
+def test_the_web_apps_callback_is_accepted_only_when_configured(monkeypatch):
+    app = make_app(ACCOUNTS_ENABLED=True)
+    add_user(app)
+    browser = app.test_client()
+    password_login(browser)
+    web = DesktopApp(redirect_uri=WEB_CALLBACK, device_name='Web browser')
+    assert browser.get(web.login_path()).status_code == 400  # not configured: loopback only
+
+    app = make_app(ACCOUNTS_ENABLED=True, WEB_APP_CALLBACK_URLS=(WEB_CALLBACK,))
+    add_user(app)
+    browser = app.test_client()
+    password_login(browser)
+    assert browser.get(web.login_path()).status_code == 200
+    code = web.code_from(browser.post(web.login_path()))
+    assert code
+    # Exact match only: another path, host or scheme on the same site isn't accepted.
+    for uri in (
+        'https://app.workbenchbudgeting.com/auth/callback/',
+        'https://app.workbenchbudgeting.com/other',
+        'http://app.workbenchbudgeting.com/auth/callback',
+        'https://app.workbenchbudgeting.com.evil.example/auth/callback',
+        'https://evil.example/auth/callback',
+    ):
+        assert browser.get(DesktopApp(redirect_uri=uri).login_path()).status_code == 400, uri
+
+
+def test_only_clean_https_callbacks_are_read_from_the_environment(monkeypatch):
+    from config import web_app_callback_urls
+
+    monkeypatch.setenv(
+        'WEB_APP_CALLBACK_URLS',
+        f' {WEB_CALLBACK} , http://app.example.com/auth/callback, https://u@app.example.com/auth/callback,'
+        ' https://app.example.com/auth/callback?x=1, https://app.example.com:8443/auth/callback,'
+        ' https://scratch.onrender.com/auth/callback, https://app.example.com/other',
+    )
+    assert web_app_callback_urls() == (WEB_CALLBACK, 'https://scratch.onrender.com/auth/callback')
+    monkeypatch.delenv('WEB_APP_CALLBACK_URLS')
+    assert web_app_callback_urls() == ()
+
+
 def test_device_name_is_optional_and_trimmed(accounts_app, user_id):
     browser = accounts_app.test_client()
     password_login(browser)

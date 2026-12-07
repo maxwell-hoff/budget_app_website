@@ -38,3 +38,7 @@ services:
         sync: false
       - key: PLAID_ENVIRONMENT
         sync: false
+      # The web app's sign-in callback(s), comma-separated exact https URLs
+      # (https://app.workbenchbudgeting.com/auth/callback). Unset: desktop sign-in only.
+      - key: WEB_APP_CALLBACK_URLS
+        sync: false
