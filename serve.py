@@ -18,6 +18,7 @@ import models  # noqa: F401  (registers tables with SQLAlchemy for migrations)
 import plaid_api
 import plaid_webhook
 import security_log
+import web_app
 from config import BASE_DIR, load_config
 from extensions import db, limiter, login_manager, migrate
 
@@ -164,6 +165,7 @@ def create_app(test_config=None):
     billing.init_billing(app)
     plaid_api.init_plaid(app)
     analytics.init_analytics(app)
+    web_app.init_web_app(app)
 
     login_manager.login_view = 'auth.login' if app.config['ACCOUNTS_ENABLED'] else None
     if app.config['ACCOUNTS_ENABLED']:

@@ -96,7 +96,8 @@ service), and record it in the review log below.
 is gone from Render snapshots after 7 days and from off-site copies after 30. The
 privacy policy says so. If a backup is ever restored, workspaces deleted since that
 backup are deleted again before the service is opened (the website's list of deleted
-and lapsed accounts is the source of truth).
+and lapsed accounts is the source of truth): run `flask web-app-retention` on the website
+right after the restore. It deletes every workspace whose account no longer exists.
 
 ## How long we keep it (decided 2026-12-06: 90 days after a subscription ends)
 
@@ -110,6 +111,13 @@ and lapsed accounts is the source of truth).
 
 In every case, backups age out as above, so a deleted workspace is fully gone at most
 30 days after deletion.
+
+How it runs (step 10): the website decides and the app deletes. Account deletion calls
+the app at once; a daily website job (`flask web-app-retention`, a Render Cron Job) sends
+the reminders and does the scheduled deletions, and retries any deletion that failed. Day 0
+of the 90 days is the first daily run that sees the subscription ended (so at most a day
+late). The calls between the two services are signed with a shared secret
+(`API_CONTRACT.md`, "Web app internal API").
 
 ## Who can see users' data (decided 2026-12-06: only with permission)
 

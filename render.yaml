@@ -42,3 +42,11 @@ services:
       # (https://app.workbenchbudgeting.com/auth/callback). Unset: desktop sign-in only.
       - key: WEB_APP_CALLBACK_URLS
         sync: false
+      # When true: "Open the web app" (home and account pages) and the demo button goes to /try.
+      # Set in the dashboard (unset = off); a value: here would reset it on every sync.
+      - key: WEB_APP_ENABLED
+        sync: false
+      # Shared with the web app service (same value there): signs the calls that list and
+      # delete workspaces (account deletion, flask web-app-retention). Unset: no calls.
+      - key: WEB_APP_INTERNAL_KEY
+        sync: false

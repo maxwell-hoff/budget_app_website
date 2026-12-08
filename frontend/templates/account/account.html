@@ -86,6 +86,12 @@
       </dd>
     </div>
   </dl>
+{%- if config.WEB_APP_ENABLED %}
+
+  <div class="account-actions account-web-app">
+    <a class="btn btn--primary" href="{{ config.WEB_APP_URL }}">Open the web app</a>
+  </div>
+{%- endif %}
 
   <section class="account-section" aria-labelledby="methods-heading">
     <h2 id="methods-heading" class="account-section__title">Sign-in methods</h2>
