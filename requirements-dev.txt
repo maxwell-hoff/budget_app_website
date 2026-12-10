@@ -8,6 +8,14 @@ alembic==1.20.0
     # via
     #   -c requirements.txt
     #   flask-migrate
+annotated-types==0.8.0
+    # via
+    #   -c requirements.txt
+    #   pydantic
+anyio==4.16.0
+    # via
+    #   -c requirements.txt
+    #   httpx
 authlib==1.9.10
     # via
     #   -c requirements.txt
@@ -28,6 +36,8 @@ certifi==2026.11.20
     # via
     #   -c requirements.txt
     #   -r requirements.in
+    #   httpcore
+    #   httpx
     #   requests
 cffi==2.1.1
     # via
@@ -100,10 +110,24 @@ gunicorn==27.0.1
     # via
     #   -c requirements.txt
     #   -r requirements.in
+h11==0.16.0
+    # via
+    #   -c requirements.txt
+    #   httpcore
+httpcore==1.0.9
+    # via
+    #   -c requirements.txt
+    #   httpx
+httpx==0.29.0
+    # via
+    #   -c requirements.txt
+    #   plaid-python
 idna==3.20
     # via
     #   -c requirements.txt
+    #   anyio
     #   email-validator
+    #   httpx
     #   requests
 iniconfig==2.3.1
     # via pytest
@@ -171,7 +195,7 @@ pip-requirements-parser==32.0.1
     # via pip-audit
 pip-tools==7.7.0
     # via -r requirements-dev.in
-plaid-python==47.0.0
+plaid-python==48.0.0
     # via
     #   -c requirements.txt
     #   -r requirements.in
@@ -193,6 +217,15 @@ pycparser==3.0
     # via
     #   -c requirements.txt
     #   cffi
+pydantic==2.14.4
+    # via
+    #   -c requirements.txt
+    #   plaid-python
+pydantic-core==2.50.5
+    # via
+    #   -c requirements.txt
+    #   plaid-python
+    #   pydantic
 pygments==2.21.0
     # via
     #   pytest
@@ -245,12 +278,21 @@ typing-extensions==4.16.0
     # via
     #   -c requirements.txt
     #   alembic
+    #   anyio
     #   cyclonedx-python-lib
     #   flask-limiter
     #   limits
+    #   plaid-python
     #   psycopg
+    #   pydantic
+    #   pydantic-core
     #   sqlalchemy
     #   stripe
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via
+    #   -c requirements.txt
+    #   pydantic
 urllib3==2.8.0
     # via
     #   -c requirements.txt
