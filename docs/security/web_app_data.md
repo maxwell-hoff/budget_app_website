@@ -150,8 +150,12 @@ names, rule contents, onboarding answers, uploaded file contents, or tokens.
 - Error responses carry no stack trace (step 5). A stack trace logged on the server
   carries no local variables, and exception messages that include row data are
   rewritten before they reach the log.
-- The app's existing `print` diagnostics are checked against this list in step 13's
-  review; the ones that print data are removed or limited to counts.
+- The app's existing `print` diagnostics were checked against this list in step 13
+  (2026-12-10). They print ids, counts and timings; the exception text some of them
+  added, and the tracebacks of failed requests, now keep only the exception's type and
+  where it happened (`backend/log_safety.py` in the app), and a test fails if a new log
+  line prints an exception's message. A test run that marks one user's data and calls
+  every route finds none of it in the log.
 - The app's pages send no visit analytics (`site_visits` stays on the marketing pages).
 
 ## Users' rights
@@ -251,18 +255,33 @@ send the new answers:
 - **2 (access controls):** add "Users' budget data is kept on an encrypted disk reachable
   only by the application's own instance; the founder accesses it only with the user's
   written permission for a support request or during an incident, and every access is
-  logged."
+  logged. Each user's data is a separate database that only their own signed-in session
+  can open; an automated test on every change has a second user call every route with
+  the first user's identifiers and confirms they get none of that user's data."
 - **3 (MFA before Link):** Link now opens in the web app; the sign-in it rests on is the
   same website sign-in with an emailed code or Google, so only "inside our desktop app"
   and the keychain wording change.
-- **6 (encryption at rest):**
-  > Yes. Plaid access tokens are encrypted by the application with Fernet using a key held
-  > separately from the database. Account and transaction data from Plaid is saved to the
-  > user's own database on our hosting provider's persistent disk, which is encrypted at
-  > rest, as are its daily snapshots. Our nightly off-site backups are encrypted by us
-  > with a public key before they leave the server; the private key is kept offline. Data
-  > is deleted 90 days after a subscription ends, or at once when the user deletes their
-  > account, and backups age out within 30 days.
+- **5 (TLS):** add the web app: "The web app (app.workbenchbudgeting.com) is served only
+  over HTTPS, with HSTS; it reaches Plaid only through our main server, over HTTPS."
+  Before sending, run Qualys SSL Labs and Mozilla HTTP Observatory on
+  `app.workbenchbudgeting.com` and record the grades in
+  [vulnerability_management.md](vulnerability_management.md) (found in step 13: the
+  answer's scan dates cover only workbenchbudgeting.com).
+- **6 (encryption at rest):** (corrected in step 13: the web app never holds Plaid access
+  tokens; they stay on the main server, as today)
+  > Yes. Plaid access tokens stay on our main server, encrypted by the application with
+  > Fernet using a key held separately from the database, never sent to the client or
+  > logged; the web app that shows users their budget never receives them. Account and
+  > transaction data from Plaid is saved to the user's own database on our hosting
+  > provider's persistent disk, which is encrypted at rest, as are its daily snapshots.
+  > Our nightly off-site backups are encrypted by us with a public key before they leave
+  > the server; the private key is kept offline. Our logs never contain transaction
+  > descriptions, amounts, balances or account names (error messages are stripped before
+  > they are logged). Data is deleted 90 days after a subscription ends, or at once when
+  > the user deletes their account, and backups age out within 30 days.
+- **7 (vulnerability scanning):** add "The web app's dependencies are pinned and scanned
+  with pip-audit in CI on every change, and it is scanned quarterly with SSL Labs and
+  HTTP Observatory like the main site."
 - **8 (privacy policy):** "explains... that transactions are passed to the user's computer
   and not stored on our servers" becomes "explains what we store, for how long, who can
   see it, and how to download or delete it".
