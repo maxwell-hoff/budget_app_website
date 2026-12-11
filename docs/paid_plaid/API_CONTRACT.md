@@ -442,5 +442,34 @@ production. None of them change what the desktop app sends or receives.
 | `GET, POST /app-login` | 10 | Browser page for the desktop sign-in flow (see "Desktop sign-in flow" above). Logged-in only (otherwise 302 to `/login?next=…`, where password or Google login both return here). GET checks the parameters (invalid → 400 page, no redirect) and shows the confirmation page; POST (CSRF token required; rate limited 30/hour) issues the one-time code and 302s to the app's loopback `redirect_uri`. Since step 18a, a user whose email isn't verified gets a 403 "Verify your email first" page on GET and POST, and no code. 404 when the flag is off |
 | `POST /logout?next=<path>` | 10 | `/logout` (step 4) now honors a local-only `next` path, used by "Use a different account" on `/app-login`; anything else still goes to `/` |
 | `POST /plaid/webhook` | 13 | Plaid Item events. Plaid calls it because `link-token` sets `<PUBLIC_BASE_URL>/plaid/webhook` on each Item. Verifies the `Plaid-Verification` JWT: ES256 only, signing key fetched from Plaid by `kid` (cached 1 hour; expired keys refused), issued no more than 5 minutes ago, and its `request_body_sha256` must match the raw body. Any failure → 400. No CSRF token; rate limited 300/minute. Updates the item's `status` (see the `PlaidItem` table): `ITEM` `ERROR` → `relink_required` (`error` if the code is `ITEM_NOT_FOUND`), `PENDING_EXPIRATION` / `PENDING_DISCONNECT` → `relink_recommended`, `USER_PERMISSION_REVOKED` → `error`, `LOGIN_REPAIRED` → `ok`. Everything else (e.g. `TRANSACTIONS` updates), unknown items, and events for another Plaid environment → 200 `{"received": true}` with no change. 404 unless accounts and Plaid are both enabled |
-| `POST /account/delete` | 13 | Logged-in only (CSRF token required; rate limited 5/hour). The user types their email (case-insensitive) and, if they have a password, their current password. Then: removes every bank at Plaid (already-gone Items are fine), deletes the Stripe customer (Stripe cancels any subscription right away, no refund), and deletes the user with their sign-in methods, desktop sessions (the desktop's next call gets 401), subscription row, and bank rows. If Plaid or Stripe fails, the account is kept and `/account` shows a message so the user can retry. Success logs out and redirects to `/login` with "Your account has been deleted." 404 when the flag is off |
+| `POST /account/delete` | 13 | Logged-in only (CSRF token required; rate limited 5/hour). The user types their email (case-insensitive) and, if they have a password, their current password. Then: removes every bank at Plaid (already-gone Items are fine), deletes the Stripe customer (Stripe cancels any subscription right away, no refund), and deletes the user with their sign-in methods, desktop sessions (the desktop's next call gets 401), subscription row, and bank rows. Since web app step 10 it then asks the web app to delete the user's workspace (signed call, below); if that fails, the account is still deleted and `flask web-app-retention` deletes the workspace later. If Plaid or Stripe fails, the account is kept and `/account` shows a message so the user can retry. Success logs out and redirects to `/login` with "Your account has been deleted." 404 when the flag is off |
 | `flask plaid-remove-lapsed` | 13 | CLI, not HTTP. Removes the banks (at Plaid and here) of every user whose subscription has ended (see `/stripe/webhook`). Catches what no Stripe event announces (a subscription canceled immediately keeps access until its period ends) and retries removals that failed. Safe to run any time, e.g. from a daily Render Cron Job. Only registered when Plaid is enabled |
+| `flask web-app-retention` | web app 10 | CLI, not HTTP. The daily job for the web app's workspaces (see "Web app internal API" below): deletes workspaces whose account is gone, 90 days after a subscription ended (reminder emails at day 60 and day 83; resubscribing clears the clock), or 90 days after the last visit for accounts that never subscribed. Failures are retried on the next run; exits 1 if any delete failed. Prints a message and does nothing when `WEB_APP_INTERNAL_KEY` is unset. Run it daily from a Render Cron Job, and right after any backup restore of the web app |
+
+---
+
+## Web app internal API (website → web app; budget_app's web app step 10)
+
+The web app (`app.workbenchbudgeting.com`, budget_app in hosted mode) keeps each user's
+budgets in a workspace. This site decides when a workspace goes, so it calls two routes on
+the web app. They take no browser session and aren't for the desktop app.
+
+**Signing.** Both services hold the same secret, `WEB_APP_INTERNAL_KEY`. Every request
+carries `X-Workbench-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>` over the bytes of
+`"<t>\n<METHOD>\n<path>\n"` followed by the raw body (empty for both routes). The app
+refuses a signature more than 300 seconds from its clock. The website signs in
+`web_app.py`, the app checks in `backend/hosted_internal.py`; both repos test the same
+example (key `example-key`, `t=1765000000`, `POST /internal/workspaces/42/delete` →
+`v1=6c9d7a45c93a94834fb3f8ca26996c6c730ce4e4616af4d701f262849fe7b507`).
+
+**Errors.** No key set on the app → 404 (the routes don't exist). Missing, wrong, or stale
+signature → 403 `{"error": "bad_signature"}`. Body over 64 KB → 413. More than 600 calls a
+minute from one IP → 429.
+
+| Endpoint | Response |
+| --- | --- |
+| `GET /internal/workspaces` | 200 `{"workspaces": [{"user_id": 42, "last_seen": "2026-12-07T15:00:00Z"}]}`: every user workspace (guests at `/try` aren't listed). `last_seen` is the user's last visit (recorded at sign-in and every few minutes while they use it), or when the workspace's database last changed if no visit was recorded |
+| `POST /internal/workspaces/<user_id>/delete` | 200 `{"user_id": 42, "existed": true, "deleted": true}`. Signs out the user's web app sessions and deletes the folder. Safe to repeat: a workspace that doesn't exist answers `existed: false, deleted: true`. `deleted: false` means some files couldn't be removed (the website retries) |
+
+The website calls delete when an account is deleted (`/account/delete`) and from
+`flask web-app-retention` (above). Anything that fails is found again by the next daily run.

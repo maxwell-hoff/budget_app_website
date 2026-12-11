@@ -210,3 +210,17 @@ class StripeEvent(db.Model):
     id = db.Column(db.String(255), primary_key=True)
     type = db.Column(db.String(255), nullable=False)
     processed_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class WorkspaceRetention(db.Model):
+    """The retention clock for a user's web app workspace (web_app.py, `flask
+    web-app-retention`): when their subscription was first seen ended, and which
+    deletion reminders were sent. Cleared when they have access again."""
+
+    __tablename__ = 'workspace_retention'
+
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    ended_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    first_reminder_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    last_reminder_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)

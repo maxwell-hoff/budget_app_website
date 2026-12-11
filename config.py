@@ -88,6 +88,11 @@ def web_app_callback_urls():
     return tuple(urls)
 
 
+def web_app_url():
+    """WEB_APP_URL: the web app's address (default https://app.workbenchbudgeting.com)."""
+    return (os.environ.get('WEB_APP_URL', '').strip() or 'https://app.workbenchbudgeting.com').rstrip('/')
+
+
 def load_config(instance_path):
     on_render = env_flag('RENDER')
     resend_api_key = os.environ.get('RESEND_API_KEY', '').strip()
@@ -111,6 +116,12 @@ def load_config(instance_path):
         'SQLALCHEMY_ENGINE_OPTIONS': {'pool_pre_ping': True},
         'ACCOUNTS_ENABLED': env_flag('ACCOUNTS_ENABLED'),
         'WEB_APP_CALLBACK_URLS': web_app_callback_urls(),
+        # The web app (budget_app in hosted mode). WEB_APP_ENABLED shows the links to
+        # it; WEB_APP_INTERNAL_KEY (shared with the app) signs the calls that list and
+        # delete its workspaces (web_app.py). Each works without the other.
+        'WEB_APP_ENABLED': env_flag('WEB_APP_ENABLED'),
+        'WEB_APP_URL': web_app_url(),
+        'WEB_APP_INTERNAL_KEY': os.environ.get('WEB_APP_INTERNAL_KEY', '').strip(),
         'SESSION_COOKIE_SECURE': env_flag('SESSION_COOKIE_SECURE', default=on_render),
         'SESSION_COOKIE_SAMESITE': 'Lax',
         'REMEMBER_COOKIE_SECURE': env_flag('SESSION_COOKIE_SECURE', default=on_render),

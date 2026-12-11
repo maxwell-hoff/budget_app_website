@@ -9,6 +9,7 @@ from wtforms.validators import DataRequired, Length, Optional
 
 import billing
 import plaid_api
+import web_app
 from auth import MAX_PASSWORD_LENGTH, LogoutForm, NewPasswordForm, ResendVerificationForm
 from billing import BillingForm, subscription_summary
 from extensions import db, limiter
@@ -88,8 +89,9 @@ def account():
 
 def delete_user_everywhere(user):
     """Stop Plaid and Stripe billing, then delete the user (their sign-in methods, desktop
-    sessions, subscription row, and bank connections go with them). Returns an error
-    message and keeps the account if anything outside this database couldn't be undone."""
+    sessions, subscription row, and bank connections go with them), then their web app
+    workspace. Returns an error message and keeps the account if anything outside this
+    database couldn't be undone (the workspace is retried by the daily job instead)."""
     if user.plaid_items:
         if not current_app.config.get('PLAID_ENABLED'):
             return "Bank connections can't be removed right now. Please try again later."
@@ -113,6 +115,7 @@ def delete_user_everywhere(user):
     db.session.delete(user)
     db.session.commit()
     log_event('account_deleted', user_id)
+    web_app.delete_workspace_quietly(user_id, 'account_deleted')
     return None
 
 
