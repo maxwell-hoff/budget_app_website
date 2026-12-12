@@ -42,7 +42,11 @@
             <a href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Log in</a>
             {%- endif %}{% endif %}
           </nav>
+          {%- if config.WEB_APP_ENABLED %}
+          <a class="btn btn--dark" href="{{ config.WEB_APP_URL }}">Open the web app</a>
+          {%- else %}
           <a class="btn btn--dark" href="{{ landing }}#download">Download</a>
+          {%- endif %}
         </div>
       </header>
       {% block hero %}{% endblock %}

@@ -106,7 +106,7 @@
         <p class="c-diamonds" aria-hidden="true"><span>◆</span><span>◆</span><span>◆</span></p>
         <h2>All in one place, so you always know what you’re trading.</h2>
         <p>When your everyday spending and your biggest plans live together, every choice shows you what it costs somewhere else. Spend freely when it fits, cut back when it matters, and always know which is which.</p>
-        <p class="c-center__aside">It all runs on your own computer. Your data is never sold, and never used to train AI.</p>
+        <p class="c-center__aside">{% if config.WEB_APP_ENABLED %}Your data is yours: download all of it any time. It's never sold, and never used to train AI.{% else %}It all runs on your own computer. Your data is never sold, and never used to train AI.{% endif %}</p>
       </section>
 
       <section class="c-offer" id="pricing" aria-labelledby="offerTitle">
@@ -115,7 +115,7 @@
             <h2 id="offerTitle">Try Bob's profile <em>for free.</em></h2>
             <p>{% include "_offer.html" %}</p>
           </div>
-          {% include "_download_buttons.html" %}
+          {% if config.WEB_APP_ENABLED %}{% include "_web_app_buttons.html" %}{% else %}{% include "_download_buttons.html" %}{% endif %}
         </div>
       </section>
 

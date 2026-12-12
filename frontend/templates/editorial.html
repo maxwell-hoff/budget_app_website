@@ -102,7 +102,7 @@
 
       <section class="wrap statement" aria-label="Why it works">
         <p class="display statement__title">All in one place, so you always know <em>what you’re trading.</em></p>
-        <p>When your everyday spending and your biggest plans live together, every choice shows you what it costs somewhere else. Spend freely when it fits, cut back when it matters, and always know which is which. And Workbench runs on your own computer: your data is never sold, and never used to train AI.</p>
+        <p>When your everyday spending and your biggest plans live together, every choice shows you what it costs somewhere else. Spend freely when it fits, cut back when it matters, and always know which is which. {% if config.WEB_APP_ENABLED %}And your data is yours: download all of it any time. It's never sold, and never used to train AI.{% else %}And Workbench runs on your own computer: your data is never sold, and never used to train AI.{% endif %}</p>
       </section>
 
       <section class="offer" id="pricing" aria-labelledby="offerTitle">
@@ -111,7 +111,7 @@
             <h2 class="display" id="offerTitle">Try Bob's profile <em>for free.</em></h2>
             <p>{% include "_offer.html" %}</p>
           </div>
-          {% include "_download_buttons.html" %}
+          {% if config.WEB_APP_ENABLED %}{% include "_web_app_buttons.html" %}{% else %}{% include "_download_buttons.html" %}{% endif %}
         </div>
       </section>
 

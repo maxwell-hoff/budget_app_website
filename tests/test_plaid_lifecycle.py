@@ -388,6 +388,9 @@ def test_cli_runs_in_a_fresh_process(tmp_path):
         'PLAID_SECRET': 'secret',
         'PLAID_TOKEN_KEY': Fernet.generate_key().decode(),
     }
+    # Windows: asyncio needs SYSTEMROOT, and without SYSTEMDRIVE/PROGRAMDATA it writes
+    # caches into a '%SystemDrive%' folder in the repo.
+    env.update({k: os.environ[k] for k in ('SYSTEMROOT', 'SYSTEMDRIVE', 'PROGRAMDATA') if k in os.environ})
     result = subprocess.run([sys.executable, '-c', script], cwd=BASE_DIR, env=env,
                             capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stderr

@@ -19,6 +19,108 @@ answers depend on them.
   security updates on.
 - [ ] You've read every document in `docs/security/` and they match what you do.
 
+## Update for the web app (send before the beta)
+
+The answers below (sections 1 to 10) were written for the desktop app, which kept
+transactions on the user's computer. The web app (`app.workbenchbudgeting.com`) stores them
+on our server ([web_app_data.md](web_app_data.md)), so before the beta stores anyone's data,
+update these answers in the Plaid Dashboard if it allows edits, or email Plaid that the data
+handling changed and send them. Answers 4 and 9 are unchanged.
+
+Before sending:
+
+- [ ] Qualys SSL Labs and Mozilla HTTP Observatory on `app.workbenchbudgeting.com`; record
+  the grades in [vulnerability_management.md](vulnerability_management.md) and put them in
+  answer 5.
+- [ ] The first restore tests are done and logged ([web_app_data.md](web_app_data.md),
+  "Restore tests").
+- [ ] If Render confirms the disk's algorithm, answer 6 may say "AES-256"; until then it
+  says "encrypted at rest by our hosting provider".
+- [ ] The updated privacy policy is live (answer 8 links it).
+
+**1 (policy):**
+
+> We have a documented Information Security Policy (owner: the founder; reviewed yearly)
+> with supporting policies for access control, vulnerability management, incident
+> response, data retention and deletion, and vendors. Its principles: store only what the
+> app needs (transactions are stored only as long as the user's subscription needs them,
+> encrypted at rest, and accessed by staff only with the user's written permission),
+> encrypt data in transit and at rest, require MFA for consumers and for every
+> administrative account, and keep software patched.
+
+**2 (access controls):** the current answer, plus:
+
+> Users' budget data is kept on an encrypted disk reachable only by the application's own
+> instance; the founder accesses it only with the user's written permission for a support
+> request or during an incident, and every access is logged. Each user's data is a
+> separate database that only their own signed-in session can open; an automated test on
+> every change has a second user call every route with the first user's identifiers and
+> confirms they get none of that user's data.
+
+**3 (MFA before Link):**
+
+> Yes, MFA is required. Plaid Link is only shown inside our web app to a user who has signed
+> in through our website. Website sign-in with a password always requires a second factor:
+> a one-time 6-digit code emailed to the account's verified address (valid 10 minutes,
+> single use, 5 wrong attempts end the sign-in, rate limited, stored only as a keyed HMAC).
+> It can't be skipped and there's no "remember this device". Users can instead use Sign in
+> with Google, which relies on Google's own authentication, including the user's Google
+> 2-Step Verification. The web app can only be signed in with a verified email address; it
+> then keeps a revocable session on our server (the browser holds only a random session ID
+> in an HttpOnly cookie, valid at most 30 days, ended by sign-out or a password change),
+> after which the user must sign in again with MFA.
+
+**5 (TLS):** the current answer, plus:
+
+> The web app (app.workbenchbudgeting.com) is served only over HTTPS, with HSTS (Qualys SSL
+> Labs grade ___, Mozilla HTTP Observatory ___, on ___); it reaches Plaid only through our
+> main server, over HTTPS.
+
+**6 (encryption at rest):**
+
+> Yes. Plaid access tokens stay on our main server, encrypted by the application with
+> Fernet using a key held separately from the database, never sent to the client or logged;
+> the web app that shows users their budget never receives them. Account and transaction
+> data from Plaid is saved to the user's own database on our hosting provider's persistent
+> disk, which is encrypted at rest, as are its daily snapshots. Our nightly off-site
+> backups are encrypted by us with a public key before they leave the server; the private
+> key is kept offline. Our logs never contain transaction descriptions, amounts, balances
+> or account names (error messages are stripped before they are logged). Data is deleted 90
+> days after a subscription ends, or at once when the user deletes their account, and
+> backups age out within 30 days.
+
+**7 (vulnerability scanning):** the current answer, plus:
+
+> The web app's dependencies are pinned and scanned with pip-audit in CI on every change,
+> and it is scanned quarterly with SSL Labs and HTTP Observatory like the main site.
+
+**8 (privacy policy):**
+
+> Yes: https://workbenchbudgeting.com/privacy. It covers the web app and the website,
+> explains that bank connections use Plaid, what we store, for how long, who can see it,
+> and how to download or delete it, links Plaid's End User Privacy Policy, and describes
+> users' rights. It's linked from the footer of every page of our website.
+
+**10 (retention):**
+
+> Yes. Our data retention and deletion policy is documented and enforced in code, and
+> reviewed yearly together with our privacy policy. We store account details, subscription
+> status, encrypted Plaid access tokens, and each subscriber's budget data (including
+> transactions). A user's budget data is kept while they're subscribed; when a
+> subscription ends it is locked and deleted after 90 days (with email reminders), and at
+> once when the user deletes their account; disk snapshots age out after 7 days and our
+> encrypted off-site backups after 30. Users can download all of their data at any time. A
+> bank connection is removed at Plaid (/item/remove) and deleted from our database when the
+> user removes it, when their subscription ends (automatically, with a daily retry for
+> failures), or when they delete their account. Account deletion is self-service and
+> removes all of the user's data from our systems, their banks at Plaid, and their customer
+> record at our payment provider. Short-lived codes are purged automatically, and logs are
+> kept for a limited period by our host. We honor access, correction, and deletion requests
+> from every user regardless of location (as the CCPA and GDPR require for their residents)
+> within 30 days.
+
+Sent: ____ (date, and how: Dashboard edit or email).
+
 ## 1. Information security policy
 
 > Please explain why you do not have a documented information security policy in place.

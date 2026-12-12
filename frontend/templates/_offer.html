@@ -1,7 +1,12 @@
 {#- The pricing sentence under "Try Bob's profile for free" on both landing pages.
-    Launch copy when ACCOUNTS_ENABLED is on, the pre-launch free tier otherwise. -#}
+    Launch copy when ACCOUNTS_ENABLED is on (the web app's when WEB_APP_ENABLED is on too),
+    the pre-launch free tier otherwise. -#}
 {%- if config.ACCOUNTS_ENABLED -%}
+{%- if config.WEB_APP_ENABLED -%}
+No account, no card. Your own numbers are $8.99 a month, automatic bank syncing included, after a free first week. Cancel anytime: if you stop, your data is kept for 90 days and comes back when you resubscribe, and you can download it any time.
+{%- else -%}
 No account, no card. Your own numbers are $8.99 a month, automatic bank syncing included, after a free first week. Cancel anytime: your data stays on your computer and opens again when you resubscribe.
+{%- endif -%}
 {%- else -%}
 No account, no card, and free to use with your own numbers too: import your bank statements (CSV) and every month ties out to them. Automatic bank syncing is $8.99 a month. Cancel anytime; downgrading to free keeps all your data.
 {%- endif -%}

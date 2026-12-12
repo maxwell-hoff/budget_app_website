@@ -1,12 +1,14 @@
 {% extends "legal/base.html" %}
-{% block description %}The terms for using Workbench Budgeting: one $8.99/month subscription for the whole app, a free week to try it, and what happens to your data if you stop.{% endblock %}
+{% block description %}The terms for using Workbench Budgeting: one $8.99/month subscription for the whole app, a free week to try it, and what happens to your data if you stop (kept 90 days, downloadable any time).{% endblock %}
 {% block heading %}Terms of Service{% endblock %}
 {% block legal_content %}
 <p>
-  These terms are an agreement between you and Garden Studio ("we", "us") for the
-  Workbench Budgeting desktop app ("the app"), this website, and the online account and
-  bank syncing services behind them (together, "the service"). By downloading the app,
-  creating an account, or subscribing, you agree to these terms and to our
+  These terms are an agreement between you and Garden Studio ("we", "us") for Workbench
+  Budgeting ("the app"), which you use in your browser at app.workbenchbudgeting.com (the
+  "web app") or, for earlier versions, as a desktop app; this website; and the online
+  account, data storage and bank syncing services behind them (together, "the service").
+  By using the app, creating an account, or subscribing, you agree to these terms and to
+  our
   <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
 </p>
 
@@ -18,7 +20,9 @@
 </p>
 <p>
   The app comes with a <strong>Demo profile</strong> filled with example data. It's free
-  to use without an account or subscription, so you can try the app before paying. Your
+  to use without an account or subscription, so you can try the app before paying. In the
+  web app, a Demo opened without an account is temporary and deleted after a day without
+  a visit. Your
   own profiles (your own budgets and data) need an active subscription. The Demo profile
   can't connect banks.
 </p>
@@ -91,19 +95,26 @@
 
 <h2>Your data</h2>
 <p>
-  Your budgets, transactions, and other data are stored on your own computer and belong to
-  you. We don't have a copy, so back up your computer; we can't restore data you lose.
+  Your budgets, transactions, and other data belong to you. In the web app they're stored
+  on our server, as our <a href="{{ url_for('privacy') }}">Privacy Policy</a> describes, and
+  backed up nightly. You can download all of it at any time with "Download my data" in the
+  app; we recommend keeping your own copy of anything important.
 </p>
 <p>
-  <strong>If your subscription ends</strong>, nothing on your computer is deleted. Your own
-  profiles stay on your computer, locked, and open again with all their data when you
-  resubscribe. The Demo profile stays available. Your bank connections are disconnected
-  at Plaid when the subscription ends, so after resubscribing you'll need to connect your
-  banks again; transactions you already have aren't affected.
+  <strong>If your subscription ends</strong>, your own profiles are locked and their data is
+  kept for <strong>90 days</strong>. During that time you can still download it, and
+  resubscribing brings everything back. We'll email you before the 90 days are up. After
+  that, it's deleted and can't be recovered. The Demo profile stays available. Your bank
+  connections are disconnected at Plaid when the subscription ends, so after resubscribing
+  you'll need to connect your banks again; transactions you already have aren't affected.
 </p>
 <p>
-  The app checks your subscription with our server from time to time. If it can't reach
-  the server, it keeps working for up to 3 days past the end of the period you've paid for.
+  <strong>If you still use the desktop app</strong>, its data stays on your computer, where
+  we don't have a copy, so back up your computer; we can't restore data you lose there.
+  When your subscription ends, nothing on your computer is deleted: your own profiles stay
+  locked and open again when you resubscribe. The desktop app checks your subscription with
+  our server from time to time. If it can't reach the server, it keeps working for up to 3
+  days past the end of the period you've paid for.
 </p>
 
 <h2>Bank syncing</h2>
@@ -138,21 +149,24 @@
   <li>Resell, rent, or redistribute the service.</li>
 </ul>
 <p>
-  The app is licensed to you, not sold. You may install it on your own computers for your
-  personal use while you follow these terms. Garden Studio keeps all rights to the app,
+  The app is licensed to you, not sold. You may use it, and install the desktop app on your
+  own computers, for your personal use while you follow these terms. Garden Studio keeps all rights to the app,
   the website, and the Workbench Budgeting name.
 </p>
 
 <h2>Ending your account</h2>
 <p>
   You can delete your account at any time from your account page. Deleting it cancels any
-  subscription immediately, disconnects your banks, and removes your account from our
-  server; data on your computer stays there.
+  subscription immediately, disconnects your banks, and deletes your account and your
+  budget data from our servers (backups that contain it are deleted within 30 days); data
+  the desktop app stored on your computer stays there. Download your data first if you
+  want to keep it.
 </p>
 <p>
   We may suspend or close an account that breaks these terms, after telling you why when we
   reasonably can. If we ever stop offering the service, we'll give you at least 30 days'
-  notice and refund any period you've paid for but won't get to use.
+  notice, time to download your data, and a refund for any period you've paid for but
+  won't get to use.
 </p>
 
 <h2>Disclaimers</h2>
