@@ -22,7 +22,8 @@ for its workspaces and deletes through the app, over two calls signed with
 `API_CONTRACT.md`, "Web app internal API"). Anything that fails is retried on
 the next run, because the next run sees the workspace again.
 
-`WEB_APP_ENABLED` only shows the links to the web app (home and account pages).
+`WEB_APP_ENABLED` is the launch switch: it shows the links to the web app and replaces the
+download buttons on every page (templates only; nothing here depends on it).
 """
 import hashlib
 import hmac

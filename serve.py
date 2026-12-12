@@ -32,7 +32,7 @@ PLATFORM_FOLDERS = {
 
 LEGAL_CONTACT_EMAIL = 'max@gardenstudiosoftware.com'
 # Change whenever the wording of a legal page changes.
-LEGAL_UPDATED = 'November 6, 2026'
+LEGAL_UPDATED = 'December 12, 2026'
 
 
 def index():

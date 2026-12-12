@@ -16,7 +16,8 @@ multi-factor authentication turned on.
 
 | System | What it gives access to | MFA |
 | --- | --- | --- |
-| Render | The web service, its environment variables (every production secret), the Postgres database and its backups, logs, the Render Shell | Required |
+| Render | The website's web service and the web app's (with its persistent disk of users' budget data and its snapshots), their environment variables (every production secret), the Postgres database and its backups, logs, the Render Shell | Required |
+| Backblaze | The bucket of the web app's encrypted off-site backups (readable only with the backup private key) | Required |
 | Plaid Dashboard | Production API keys, Items, usage | Required |
 | Stripe | Customers, subscriptions, payments, API keys, webhooks | Required |
 | GitHub | Source code; merging to `main` deploys the website; the desktop release workflow and its Apple signing secrets | Required |
@@ -25,7 +26,7 @@ multi-factor authentication turned on.
 | Resend | Sending email from `workbenchbudgeting.com`, sent-email history | Required |
 | DNS registrar | The `workbenchbudgeting.com` domain and its DNS records | Required |
 | `max@gardenstudiosoftware.com` mailbox | Password resets for all of the above | Required |
-| Password manager | All of the above passwords and recovery codes | Required |
+| Password manager | All of the above passwords and recovery codes, and the backup private key (the only copy that can read the off-site backups) | Required |
 | Owner's laptop | Development, and signed-in sessions to the above | FileVault disk encryption, login password, screen lock |
 
 Recovery codes for each account are kept in the password manager.
@@ -41,6 +42,11 @@ Recovery codes for each account are kept in the password manager.
   owner reaches it, when needed, through the Render Shell.
 - **Plaid access tokens** are encrypted by the application (`PLAID_TOKEN_KEY`, Fernet), so a
   copy of the database alone doesn't expose them.
+- **Users' budget data** (the web app's disk) is read only under the break-glass rule in
+  [web_app_data.md](web_app_data.md) ("Who can see users' data"): with the user's written
+  permission for a support request, during an incident, or when the law requires it, and
+  each time is recorded in its break-glass log. Routine operations use tools that work on
+  whole files or the schema, never on users' rows.
 - **No admin pages.** The website has no administrator interface; there's no way to sign
   in as or view another user. Every request is limited to the signed-in user's own data
   (tests check that one user can't sync, re-link, or remove another user's banks).
@@ -74,6 +80,10 @@ Every three months (January, April, July, October), check and record:
   deleted.
 - [ ] The Render database's inbound IP allow list is still empty.
 - [ ] GitHub: no unknown SSH keys, personal access tokens, or OAuth apps on the account.
+- [ ] The web app's backup job ran every night (its log lines), and one restore was tested
+  this quarter (record it in [web_app_data.md](web_app_data.md), "Restore tests").
+- [ ] Every entry in the break-glass log has its permission email saved, and there's no
+  access to users' data that isn't in it.
 
 ## Review log
 

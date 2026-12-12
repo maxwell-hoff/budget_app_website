@@ -401,6 +401,8 @@ def test_links_hidden_when_flag_off():
     client = app.test_client()
     log_in_as(app, client, user_id)
     assert b'Open the web app' not in client.get('/account').data
+    for path in ('/', '/editorial', '/about'):
+        assert b'#download' in app.test_client().get(path).data, path
 
 
 def test_links_shown_when_flag_on():
@@ -415,3 +417,15 @@ def test_links_shown_when_flag_on():
     account = client.get('/account').data
     assert b'Open the web app' in account
     assert b'href="https://app.example.test"' in account
+
+
+def test_launch_replaces_the_downloads_with_the_web_app():
+    """Step 14: with the flag on, the website offers the web app, not installers."""
+    app = make_app(ACCOUNTS_ENABLED=True, WEB_APP_ENABLED=True, WEB_APP_URL='https://app.example.test')
+    for path in ('/', '/editorial', '/about'):
+        page = app.test_client().get(path).data
+        assert b'Download for Mac' not in page and b'Download Workbench' not in page, path
+        assert b'href="https://app.example.test/try"' in page, path
+        assert b'runs on your own computer' not in page, path
+    page = app.test_client().get('/').data
+    assert b'kept for 90 days' in page and b'stays on your computer' not in page

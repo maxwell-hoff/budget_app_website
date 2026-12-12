@@ -12,19 +12,24 @@ for every part of it.
 ## Scope
 
 - **The service:** the website and server at `workbenchbudgeting.com` (this repository),
-  hosted on Render, with its Postgres database, and the accounts that run it: Render,
-  Plaid, Stripe, Google Cloud, Resend, GitHub, the DNS registrar, and the
+  hosted on Render, with its Postgres database; the web app at `app.workbenchbudgeting.com`
+  (`budget_app` repository in hosted mode) with its disk of users' budget data and its
+  backups ([web_app_data.md](web_app_data.md)); and the accounts that run them: Render,
+  Backblaze, Plaid, Stripe, Google Cloud, Resend, GitHub, the DNS registrar, and the
   `max@gardenstudiosoftware.com` mailbox.
-- **The desktop app** (`budget_app` repository): how it's built and released, and the data
-  it sends to and receives from the server. Data the app keeps on a user's own computer is
-  under that user's control (see [data retention](data_retention_and_deletion.md)).
+- **The desktop app** (`budget_app` repository; no longer offered, but installed copies
+  still sign in): the data it sends to and receives from the server. Data it keeps on a
+  user's own computer is under that user's control (see
+  [data retention](data_retention_and_deletion.md)).
 - **The owner's laptop**, the only computer used to develop and administer the service.
 
 ## Principles
 
-1. **Keep as little data as possible.** Users' budgets and transactions live on their own
-   computers. The server passes bank transactions from Plaid straight to the desktop app and
-   doesn't store them. It keeps only what accounts, billing, and bank connections need.
+1. **Store only what the app needs, and only while the user is subscribed (plus 90
+   days).** Users' budgets and transactions are kept in the web app, one database per user,
+   until 90 days after their subscription ends or at once when they delete their account;
+   users can download all of it at any time. The website's own database keeps only what
+   accounts, billing, and bank connections need, and never transactions.
 2. **Encrypt it.** HTTPS (TLS 1.2 or newer) for every connection to the service and from it
    to Plaid, Stripe, Google, and Resend. Plaid access tokens are encrypted by the
    application with a key kept apart from the database, and the database and its backups are
@@ -78,8 +83,10 @@ Anything this policy doesn't yet meet is listed, with its plan, in the document 
 to (for example, the desktop app's dependency scanning in
 [vulnerability_management.md](vulnerability_management.md)). Accepted without a fix:
 
-- Transactions on a user's computer are stored in an unencrypted local database, protected
-  by that computer's own disk encryption and login. The server stores none.
+- Users' budget data is encrypted at rest by our hosting provider, not separately by the
+  app (decided 2026-12-06; revisit if the data moves or Plaid asks).
+- Transactions in a remaining desktop install are stored in an unencrypted local database,
+  protected by that computer's own disk encryption and login.
 - There's no outside audit or certification (such as SOC 2).
 
 ## Review log

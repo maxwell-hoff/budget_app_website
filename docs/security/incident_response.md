@@ -35,6 +35,7 @@ Do the steps that fit what happened. Each one is safe to do on its own.
 | Google client secret | Google Cloud → the OAuth client → add a new secret, set `GOOGLE_CLIENT_SECRET` on Render, delete the old one. |
 | `RESEND_API_KEY` | Resend → API Keys → create a new key, set it on Render, delete the old one. |
 | The database URL or password | Render → the database → rotate the password (or create a new user), update `DATABASE_URL`, and check the inbound IP allow list is empty. |
+| The web app's disk, its snapshots, or its off-site backups (users' budget data) | Stop the web app's service (Render → Suspend) if the break-in may be ongoing. Rotate the web app's `SECRET_KEY` and `BUDGET_APP_HOSTED_TOKEN_KEY` (this signs every browser out of the web app; their website tokens in `sessions.db` can no longer be decrypted) and revoke the website sessions the web app held (Render Shell on the website: delete the `app_sessions` rows named "Web browser"). If backups may be exposed with the private key, make a new key pair, set the new `BACKUP_AGE_RECIPIENT`, and delete the old backups. Rotate `WEB_APP_INTERNAL_KEY` on both services. Treat it as a breach of financial data (section 4). |
 | One user's account | Reset their password (signs out their web and desktop sessions) and tell them. |
 | Desktop sessions only | Revoke them all (below). Users sign in again; their local data isn't affected. |
 | The laptop (lost or stolen) | It's encrypted with FileVault. From another device: sign out its sessions on every provider, rotate the secrets it held (the `.env` has only test keys, but browser sessions reach production), and use Find My to lock or erase it. |
@@ -79,6 +80,10 @@ Decide as soon as it's known that user data was, or may have been, exposed:
   here once known: ____).
 - **Other providers** whose data or keys are involved (Stripe, Google, Resend, Render), as
   their terms require.
+- **Financial data:** since the web app, users' accounts and transactions are stored, so
+  a breach of the web app's disk or backups exposes financial account information. State
+  breach laws that cover it (Illinois's included) apply to that data, not only to Plaid
+  access tokens.
 - **Regulators:** Garden Studio is in Illinois. Illinois's Personal Information Protection
   Act requires notifying affected Illinois residents in the most expedient time possible
   and without unreasonable delay, and the Illinois Attorney General as well if more than

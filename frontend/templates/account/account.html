@@ -79,6 +79,7 @@
           {%- elif state == 'past_due' %}The app is paused until your payment method is updated.
           {%- elif state == 'canceled' %}The app stays on until {{ until_text }}.
           {%- elif state == 'paused' %}The app is paused. Use Manage subscription to fix your payment.
+          {%- elif config.STRIPE_ENABLED and config.WEB_APP_ENABLED %}Use the app with your own budgets, including bank syncing through Plaid. The Demo profile is always free.
           {%- elif config.STRIPE_ENABLED %}Use the desktop app with your own budgets, including bank syncing through Plaid. The Demo profile is always free.
           {%- else %}Subscriptions are coming soon.
           {%- endif -%}
@@ -167,8 +168,9 @@
     <summary id="delete-heading" class="account-section__title">Delete account</summary>
     <p class="account-details__note">
       This permanently deletes your account. Your bank connections are disconnected from Plaid,
-      any subscription is canceled right away, and the desktop app is signed out. The budget
-      data in your desktop app stays on your computer. This can't be undone.
+      any subscription is canceled right away, your budget data in the web app is deleted, and
+      the desktop app is signed out. Use "Download my data" in the app first if you want a copy.
+      Budget data in a desktop app stays on that computer. This can't be undone.
     </p>
     <form method="post" action="{{ url_for('account.delete_account') }}" class="auth-form" novalidate>
       {{ delete_form.csrf_token }}
