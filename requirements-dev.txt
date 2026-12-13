@@ -42,7 +42,7 @@ click==8.5.0
     #   -c requirements.txt
     #   flask
     #   pip-tools
-cryptography==50.0.2
+cryptography==51.0.1
     # via
     #   -c requirements.txt
     #   -r requirements.in
