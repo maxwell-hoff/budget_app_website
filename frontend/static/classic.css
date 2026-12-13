@@ -179,6 +179,16 @@ a:hover {
   display: flex;
   justify-content: flex-end;
 }
+/* "Open the web app" shortens to "Open app" where the full label would run into the
+   centred name. */
+.c-header__end .c-btn {
+  flex: none;
+}
+@media (max-width: 1100px) {
+  .c-header__long {
+    display: none;
+  }
+}
 
 /* Hero */
 .c-hero {

@@ -63,7 +63,8 @@ def is_loopback_redirect_uri(uri):
 
 
 def is_allowed_redirect_uri(uri):
-    """The desktop app's loopback callback, or one of the web app's (WEB_APP_CALLBACK_URLS, exact match)."""
+    """The web app's callback (WEB_APP_URL's, or one in WEB_APP_CALLBACK_URLS; exact match),
+    or the desktop app's loopback one (still used when it runs from source)."""
     return is_loopback_redirect_uri(uri) or uri in current_app.config.get('WEB_APP_CALLBACK_URLS', ())
 
 
@@ -166,7 +167,8 @@ def find_app_session(token):
 def _invalid_request():
     return message_page(
         'Sign-in link invalid', "This sign-in link isn't valid",
-        'Start signing in again from the Workbench Budgeting desktop app.', status=400,
+        'Open the web app and sign in again.',
+        link=current_app.config.get('WEB_APP_URL') or None, link_text='Open the web app', status=400,
     )
 
 

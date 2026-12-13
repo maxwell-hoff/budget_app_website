@@ -61,16 +61,18 @@ def trial_days():
 
 
 def web_app_callback_urls():
-    """WEB_APP_CALLBACK_URLS: the web app's sign-in callbacks /app-login also accepts.
+    """The web app's sign-in callbacks /app-login accepts besides the desktop's loopback one.
 
-    Comma-separated exact URLs, e.g. https://app.workbenchbudgeting.com/auth/callback.
-    Only https URLs ending in /auth/callback with nothing after it count; anything
-    else is ignored, so a typo can't open sign-in to another site's page.
+    Always the web app's own (WEB_APP_URL + /auth/callback), plus any in
+    WEB_APP_CALLBACK_URLS (comma-separated exact URLs, e.g. a test service's
+    .onrender.com address). Only https URLs ending in /auth/callback with nothing after
+    it count; anything else is ignored, so a typo can't open sign-in to another site's page.
     """
     from urllib.parse import urlsplit
 
     urls = []
-    for raw in os.environ.get('WEB_APP_CALLBACK_URLS', '').split(','):
+    raws = [web_app_url() + '/auth/callback'] + os.environ.get('WEB_APP_CALLBACK_URLS', '').split(',')
+    for raw in raws:
         url = raw.strip()
         try:
             parts = urlsplit(url)
@@ -83,6 +85,7 @@ def web_app_callback_urls():
             and parts.path == '/auth/callback'
             and not parts.query
             and not parts.fragment
+            and url not in urls
         ):
             urls.append(url)
     return tuple(urls)

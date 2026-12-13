@@ -275,20 +275,26 @@ def test_invalid_requests_show_an_error_and_never_redirect(accounts_app, user_id
 
 
 WEB_CALLBACK = 'https://app.workbenchbudgeting.com/auth/callback'
+SCRATCH_CALLBACK = 'https://scratch.onrender.com/auth/callback'
 
 
-def test_the_web_apps_callback_is_accepted_only_when_configured(monkeypatch):
+def test_the_web_apps_own_callback_is_accepted_and_others_only_when_configured(monkeypatch):
+    # The web app's own address (WEB_APP_URL) needs no setting: signing in from it must
+    # work as soon as the site is deployed.
     app = make_app(ACCOUNTS_ENABLED=True)
     add_user(app)
     browser = app.test_client()
     password_login(browser)
     web = DesktopApp(redirect_uri=WEB_CALLBACK, device_name='Web browser')
-    assert browser.get(web.login_path()).status_code == 400  # not configured: loopback only
+    assert browser.get(web.login_path()).status_code == 200
+    scratch = DesktopApp(redirect_uri=SCRATCH_CALLBACK, device_name='Web browser')
+    assert browser.get(scratch.login_path()).status_code == 400  # not configured
 
-    app = make_app(ACCOUNTS_ENABLED=True, WEB_APP_CALLBACK_URLS=(WEB_CALLBACK,))
+    app = make_app(ACCOUNTS_ENABLED=True, WEB_APP_CALLBACK_URLS=(WEB_CALLBACK, SCRATCH_CALLBACK))
     add_user(app)
     browser = app.test_client()
     password_login(browser)
+    assert browser.get(scratch.login_path()).status_code == 200
     assert browser.get(web.login_path()).status_code == 200
     code = web.code_from(browser.post(web.login_path()))
     assert code
@@ -312,8 +318,12 @@ def test_only_clean_https_callbacks_are_read_from_the_environment(monkeypatch):
         ' https://app.example.com/auth/callback?x=1, https://app.example.com:8443/auth/callback,'
         ' https://scratch.onrender.com/auth/callback, https://app.example.com/other',
     )
-    assert web_app_callback_urls() == (WEB_CALLBACK, 'https://scratch.onrender.com/auth/callback')
+    monkeypatch.delenv('WEB_APP_URL', raising=False)
+    # The web app's own callback first (once, though it is also listed), then the extras.
+    assert web_app_callback_urls() == (WEB_CALLBACK, SCRATCH_CALLBACK)
     monkeypatch.delenv('WEB_APP_CALLBACK_URLS')
+    assert web_app_callback_urls() == (WEB_CALLBACK,)
+    monkeypatch.setenv('WEB_APP_URL', 'http://127.0.0.1:5002')  # not https: not accepted
     assert web_app_callback_urls() == ()
 
 
