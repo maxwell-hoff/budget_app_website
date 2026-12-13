@@ -43,7 +43,7 @@
             {%- endif %}{% endif %}
           </nav>
           {%- if config.WEB_APP_ENABLED %}
-          <a class="btn btn--dark" href="{{ config.WEB_APP_URL }}">Open the web app</a>
+          <a class="btn btn--dark site-nav__app" href="{{ config.WEB_APP_URL }}" aria-label="Open the web app">Open <span class="site-nav__long">the web </span>app</a>
           {%- else %}
           <a class="btn btn--dark" href="{{ landing }}#download">Download</a>
           {%- endif %}
