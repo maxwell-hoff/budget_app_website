@@ -209,7 +209,7 @@ python-dateutil==2.9.0.post0
     # via
     #   -c requirements.txt
     #   plaid-python
-python-dotenv==1.2.4
+python-dotenv==1.2.5
     # via
     #   -c requirements.txt
     #   -r requirements.in
