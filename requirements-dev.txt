@@ -8,7 +8,7 @@ alembic==1.20.0
     # via
     #   -c requirements.txt
     #   flask-migrate
-authlib==1.9.11
+authlib==1.10.0
     # via
     #   -c requirements.txt
     #   -r requirements.in
@@ -245,6 +245,7 @@ typing-extensions==4.16.0
     # via
     #   -c requirements.txt
     #   alembic
+    #   authlib
     #   cyclonedx-python-lib
     #   flask-limiter
     #   limits
