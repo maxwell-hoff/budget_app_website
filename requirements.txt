@@ -92,7 +92,7 @@ pycparser==3.0
     # via cffi
 python-dateutil==2.9.0.post0
     # via plaid-python
-python-dotenv==1.2.4
+python-dotenv==1.2.5
     # via -r requirements.in
 requests==2.34.2
     # via
